@@ -2,17 +2,16 @@
  * Copyright (c) 2026 Manuel García Criado
  * SPDX-License-Identifier: MIT
  *
- * Public API Surface of ngx-oauth2-oidc
+ * OAuth2 configuration options interface
  */
 
 //import { authorizationGrantType } from "..";
 
-/** Options section object */
-const options = {
+export interface IOAuth2Options {
     /** Config file label.
      * You may have multiple config files, for identification purposes.
      */
-    tag: "",
+    tag?: string,
 
     /**
      * Authorizationn grant values:
@@ -29,7 +28,7 @@ const options = {
     /**
      * If true, discovery document is not fetched. Default is false.
      */
-    no_discovery: false,
+    no_discovery?: boolean,
 
     /**
      * If true, the service will not use PKCE support. Default is false.
@@ -60,23 +59,17 @@ const options = {
     /**
      * Predefined discovery document URI.
      */
-    discovery_endpoint: "",
+    discovery_endpoint?: string
 
     /**
-     * Default is ".well-known/openid-configuration". Ignored if
-     *      "discovery_endpoint" is defined. Sufix for the default
+     * Ignored if "discovery_endpoint" is defined. Sufix for the default
      *      discovery document URI.
      */
-    //well_known_sufix: "",
+    // well_known_sufix: ".well-known/openid-configuration",
 
     /**
      * 'Content-Type' header value for GET/POST requests (without HREF
      *      redirection) from endpoints. Default "application/x-www-form-urlencoded".
      */
     //content_type: "",
-};
-
-export const optionsNames = Object.keys(options);
-
-/** Options section type */
-export interface IOAuth2Options extends Partial<typeof options> {}
+}
