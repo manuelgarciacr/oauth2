@@ -2,10 +2,17 @@
  * Copyright (c) 2026 Manuel García Criado
  * SPDX-License-Identifier: MIT
  *
- * OAuth2 parameters factory tests
+ * Tests for OAuth2 parameter validation, filter behavior and endpoint
+ * parameter-name lists
  */
 
 import { IOAuth2CustomParameters, IOAuth2Parameters } from "../domain";
+import {
+    authorizationParameters,
+    revocationParameters,
+    tokenParameters,
+    verifyTokenParameters,
+} from "../domain/model/IOAuth2Parameters";
 import { createParameters, parametersKeys } from "./_createParameters";
 
 /** Calls createParameters with an invalid runtime source without type errors */
@@ -25,6 +32,8 @@ describe("createParameters", () => {
             prompt: ["login", "consent"] as ("login" | "consent")[],
             redirect_uri: "https://example.com/callback",
             response_type: ["code"],
+            token: "refresh-token-value",
+            token_type_hint: "refresh_token" as const,
         };
 
         const parameters = createParameters(source);
@@ -94,6 +103,9 @@ describe("createParameters", () => {
     it("should throw when a property has an invalid type", () => {
         expect(() => createFromUnknown({ access_token: 123 })).toThrowError(
             'The parameter "access_token" has an invalid type',
+        );
+        expect(() => createFromUnknown({ token: 123 })).toThrowError(
+            'The parameter "token" has an invalid type',
         );
         expect(() =>
             createFromUnknown({ code_challenge_method: "sha256" }),
@@ -186,6 +198,19 @@ describe("filter", () => {
         expect(Object.keys(parameters)).not.toContain("filter");
         expect(parameters.filter).toEqual(jasmine.any(Function));
     });
+
+    it("should filter revocation parameters aligned with RFC 7009", () => {
+        const revocation = createParameters({
+            token: "refresh-token-value",
+            token_type_hint: "refresh_token",
+            client_id: "client",
+        });
+
+        expect(revocation.filter(revocationParameters)).toEqual({
+            token: "refresh-token-value",
+            token_type_hint: "refresh_token",
+        });
+    });
 });
 
 describe("parametersKeys", () => {
@@ -194,10 +219,35 @@ describe("parametersKeys", () => {
         expect(parametersKeys).toContain("expires_in");
         expect(parametersKeys).toContain("response_type");
         expect(parametersKeys).toContain("scope");
+        expect(parametersKeys).toContain("token");
         expect(new Set(parametersKeys).size).toBe(parametersKeys.length);
     });
 
     it("should not include the filter method", () => {
         expect(parametersKeys as readonly string[]).not.toContain("filter");
+    });
+});
+
+describe("endpoint parameter lists", () => {
+    it("should contain only known OAuth2 parameters", () => {
+        const lists = [
+            authorizationParameters,
+            tokenParameters,
+            verifyTokenParameters,
+            revocationParameters,
+        ];
+
+        for (const list of lists) {
+            expect(new Set(list).size).toBe(list.length);
+            for (const key of list) {
+                expect(parametersKeys as readonly string[]).toContain(key);
+            }
+        }
+    });
+
+    it("should align revocation parameters with RFC 7009", () => {
+        expect(revocationParameters).toEqual(["token", "token_type_hint"]);
+        expect(revocationParameters as readonly string[]).not.toContain("access_token");
+        expect(revocationParameters as readonly string[]).not.toContain("refresh_token");
     });
 });

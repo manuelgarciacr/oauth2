@@ -2,9 +2,10 @@
  * Copyright (c) 2026 Manuel García Criado
  * SPDX-License-Identifier: MIT
  *
- * OAuth2 parameters interface with a `filter` method that picks only the
- * specified standard keys and merges in optional custom parameters
- * (custom values overwrite standard ones).
+ * Standard OAuth2/OIDC parameter names and types, plus endpoint/method
+ * parameter-name lists used to filter requests. The `filter` method picks only
+ * the requested standard keys and merges in optional custom parameters (custom
+ * values overwrite standard ones).
  */
 
 import { urlType, IOAuth2CustomParameters } from "..";
@@ -80,8 +81,9 @@ export interface IOAuth2Parameters {
     subject_token?: string, // token request	IESG	[RFC8693, Section 2.1]
     subject_token_type?: string, // token request	IESG	[RFC8693, Section 2.1]
     ticket?: unknown, // client request, token endpoint	[Kantara_UMA_WG]	[UMA 2.0 Grant for OAuth 2.0, Section 3.3.1]
+    token?: string, // revocation request	IETF	[RFC7009, Section 2.1]
     token_type?: string, // authorization response, token response	IETF	[RFC6749]
-    token_type_hint?: "access_token" | "refresh_token" | "pct", // IETF    [RFC7009} OAuth 2.0 Token Revocation
+    token_type_hint?: "access_token" | "refresh_token" | "pct", // revocation request	IETF	[RFC7009, Section 2.1]
     ui_locales?: string, // authorization request	[OpenID_Foundation_Artifact_Binding_Working_Group]	[OpenID Connect Core 1.0 incorporating errata set 1]
     upgraded?: unknown, // authorization server response, token endpoint	[Kantara_UMA_WG]	[UMA 2.0 Grant for OAuth 2.0, Section 3.3.5]
     username?: string, // token request	IETF	[RFC6749]
@@ -91,3 +93,76 @@ export interface IOAuth2Parameters {
         customParameters?: IOAuth2CustomParameters,
     ): Pick<IOAuth2Parameters, K[number]> & IOAuth2CustomParameters
 }
+
+/** Standard parameter names for the authorization endpoint (RFC 6749 / OpenID Connect) */
+export const authorizationParameters = [
+    'acr_values',
+    'aud',
+    'authorization_details',
+    'claims',
+    'claims_locales',
+    'client_id',
+    'code_challenge',
+    'code_challenge_method',
+    'display',
+    'dpop_jkt',
+    'exp',
+    'iat',
+    'id_token_hint',
+    'iss',
+    'jti',
+    'login_hint',
+    'max_age',
+    'nbf',
+    'nonce',
+    'prompt',
+    'redirect_uri',
+    'registration',
+    'request',
+    'request_uri',
+    'resource',
+    'response_mode',
+    'response_type',
+    'scope',
+    'state',
+    'sub',
+    'ui_locales',
+    'vtr'
+] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];
+
+/** Standard parameter names for the token endpoint (RFC 6749 and extensions) */
+export const tokenParameters = [
+    "actor_token",
+    "actor_token_type",
+    "assertion",
+    "audience",
+    "authorization_details",
+    "client_assertion",
+    "client_assertion_type",
+    "client_id",
+    "client_secret",
+    "code",
+    "code_verifier",
+    "device_code",
+    "grant_type",
+    "password",
+    "redirect_uri",
+    "refresh_token",
+    "req_cnf",
+    "requested_token_type",
+    "resource",
+    "subject_token",
+    "subject_token_type",
+    "username",
+    "vtr"
+] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];
+
+/** Standard parameter names for ID token verification */
+export const verifyTokenParameters = [
+    'id_token', 'client_id', 'nonce'
+] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];
+
+/** Standard parameter names for the revocation endpoint (RFC 7009) */
+export const revocationParameters = [
+    'token', 'token_type_hint'
+] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];

@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Manuel García Criado
  * SPDX-License-Identifier: MIT
  *
- * OAuth2 parameters interface
+ * Validated OAuth2 parameter object factory and runtime parameter validators
  */
 
 import { urlType, IOAuth2Parameters, IOAuth2CustomParameters } from "../domain";
@@ -118,6 +118,7 @@ const parameterValidators = {
     subject_token: isString,
     subject_token_type: isString,
     ticket: isAny,
+    token: isString,
     token_type: isString,
     token_type_hint: isOneOf("access_token", "refresh_token", "pct"),
     ui_locales: isString,
