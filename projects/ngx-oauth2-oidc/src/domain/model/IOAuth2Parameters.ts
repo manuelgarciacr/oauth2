@@ -130,6 +130,11 @@ export const authorizationParameters = [
     'vtr'
 ] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];
 
+/** Standard parameter names for the revocation endpoint (RFC 7009) */
+export const revocationParameters = [
+    'token', 'token_type_hint'
+] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];
+
 /** Standard parameter names for the token endpoint (RFC 6749 and extensions) */
 export const tokenParameters = [
     "actor_token",
@@ -162,7 +167,3 @@ export const verifyTokenParameters = [
     'id_token', 'client_id', 'nonce'
 ] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];
 
-/** Standard parameter names for the revocation endpoint (RFC 7009) */
-export const revocationParameters = [
-    'token', 'token_type_hint'
-] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];

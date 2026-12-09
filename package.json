@@ -30,6 +30,7 @@
         "@angular/platform-browser": "^18.2.0",
         "@angular/platform-browser-dynamic": "^18.2.0",
         "@angular/router": "^18.2.0",
+        "jose": "^6.3.1",
         "ngx-oauth2-oidc": "file:dist/ngx-oauth2-oidc",
         "rxjs": "~7.8.0",
         "tslib": "^2.3.0",
@@ -50,5 +51,12 @@
         "karma-jasmine-html-reporter": "~2.1.0",
         "ng-packagr": "^18.2.0",
         "typescript": "~5.5.2"
+    },
+    "allowScripts": {
+        "esbuild@0.23.0": true,
+        "esbuild@0.21.5": true,
+        "lmdb@3.0.13": true,
+        "msgpackr-extract@3.0.7": true,
+        "nice-napi@1.0.2": true
     }
 }

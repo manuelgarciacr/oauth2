@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: MIT
  *
  * Configuration object interface. Contains all the data used by the
- * oauth2 service. It's divided into sections
+ * oauth2 service. It's divided into sections.
  */
 
 import { IOAuth2Options, IOAuth2Metadata, IOAuth2Parameters } from "..";
+import { IOAuth2Methods } from "./IOAuth2Methods";
 
-export interface IOAuth2Config {
+export interface IOAuth2Config extends IOAuth2Methods {
     /**
      * Client configuration options (e.g. `client_id`, `client_secret`,
      * `redirect_uri`). These are the base values used by all methods.
@@ -21,7 +22,7 @@ export interface IOAuth2Config {
     metadata?: IOAuth2Metadata,
 
     /**
-     * Standard and custom OAuth2 parameters per method.
+     * Standard OAuth2 parameters.
      */
-    parameters?: IOAuth2Parameters
+    parameters?: IOAuth2Parameters,
 }
