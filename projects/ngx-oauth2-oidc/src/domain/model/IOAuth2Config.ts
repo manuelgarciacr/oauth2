@@ -26,3 +26,8 @@ export interface IOAuth2Config extends IOAuth2Methods {
      */
     parameters?: IOAuth2Parameters,
 }
+
+export const configSections = [
+    'options', 'metadata', 'parameters', 'authorization',
+    'discovery', 'refresh', 'revocation', 'token', 'verify_token'
+] as const satisfies readonly (keyof IOAuth2Config)[];

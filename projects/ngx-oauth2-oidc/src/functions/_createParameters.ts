@@ -224,10 +224,10 @@ const createFilterMethod = (parameters: Record<string, unknown>) =>
  * @returns New OAuth2 parameters object
  * @throws If the source is not an object, a property does not exist or has an invalid type
  */
-export const createParameters = (source: IOAuth2CustomParameters = {}): IOAuth2Parameters => {
+export const createParameters = (source: IOAuth2CustomParameters = {}, functionName = ""): IOAuth2Parameters => {
     if (source === null || typeof source !== "object" || Array.isArray(source))
         throw new Error("The OAuth2 parameters source must be an object", {
-            cause: "oauth2 createParameters",
+            cause: `oauth2 ${functionName}`,
         });
 
     const parameters = validateParameters(source);

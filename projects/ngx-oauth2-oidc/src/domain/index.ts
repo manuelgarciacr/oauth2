@@ -5,11 +5,11 @@
  * Domain barrel
  */
 
-export type { IOAuth2Config } from "./model/IOAuth2Config";
+export { type IOAuth2Config, configSections } from "./model/IOAuth2Config";
 export type { IOAuth2CustomParameters } from "./model/IOAuth2CustomParameters";
-export type { IOAuth2Metadata } from "./model/IOAuth2Metadata";
+export { type IOAuth2Metadata, metadataFields } from "./model/IOAuth2Metadata";
 export type { IOAuth2Methods } from "./model/IOAuth2Methods";
-export type { IOAuth2Options } from "./model/IOAuth2Options";
+export { type IOAuth2Options, configurationOptions } from "./model/IOAuth2Options";
 export {
   type IOAuth2Parameters,
   authorizationParameters,
