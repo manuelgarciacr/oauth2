@@ -71,9 +71,10 @@ const normalizeParameters = (parameters: IOAuth2Config["parameters"]) => {
         "oauth2ConfigFactory"
     );
 
-    normalized.redirect_uri ??= window.location.href
-        .split("#")[0]
-        .split("?")[0];
+    if (normalized.redirect_uri === undefined && typeof window !== "undefined")
+        normalized.redirect_uri = window.location.href
+            .split("#")[0]
+            .split("?")[0]
 
     return normalized
 }
@@ -99,13 +100,12 @@ const warnUnknownMetadata = (metadata: NonNullable<IOAuth2Config["metadata"]>): 
  * @param ioauth2Config The initial external configuration object
  * @returns The internal configuration object
  */
-export const oauth2ConfigFactory = (ioauth2Config = <IOAuth2Config>{}): IOAuth2Config => {
-    if (!ioauth2Config || Object.keys(ioauth2Config).length === 0)
-        return {}
+export const oauth2ConfigFactory = (
+    ioauth2Config: IOAuth2Config | null = {},
+): IOAuth2Config => {
+    const cfg = normalizeSections(ioauth2Config ?? {});
 
-    const cfg = normalizeSections(ioauth2Config);
-
-    cfg.options ??= {}
+    cfg.options ??= {};
     validateOptions(cfg.options);
 
     cfg.parameters = normalizeParameters(cfg.parameters);

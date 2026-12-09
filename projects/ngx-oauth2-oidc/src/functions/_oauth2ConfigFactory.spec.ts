@@ -8,9 +8,18 @@
 import { oauth2ConfigFactory } from "./_oauth2ConfigFactory"
 
 describe("oauth2ConfigFactory", () => {
-    it("should return an empty object for an empty config", () => {
-        expect(oauth2ConfigFactory()).toEqual({});
-        expect(oauth2ConfigFactory({})).toEqual({})
+    it("should build a default config for an empty config", () => {
+        const expected = window.location.href.split("#")[0].split("?")[0]
+        const cfg = oauth2ConfigFactory()
+
+        expect(cfg.options).toEqual({});
+        expect(cfg.metadata).toEqual({});
+        expect(cfg.parameters?.redirect_uri).toBe(expected);
+        expect(oauth2ConfigFactory({}).parameters?.redirect_uri).toBe(expected)
+    })
+
+    it("should treat null as an empty config", () => {
+        expect(oauth2ConfigFactory(null).options).toEqual({})
     })
 
     it("should normalize section and option names to lowercase", () => {

@@ -2,17 +2,25 @@
  * Copyright (c) 2026 Manuel García Criado
  * SPDX-License-Identifier: MIT
  *
- * Public API Surface of ngx-oauth2-oidc
+ * Environment provider factory for the OAuth2 service and its configuration
+ * token. It is meant for `bootstrapApplication` / `ApplicationConfig`, not for
+ * component-level `providers` arrays.
  */
 
-import { makeEnvironmentProviders, EnvironmentProviders } from "@angular/core";
+import { EnvironmentProviders, makeEnvironmentProviders } from "@angular/core";
 import { IOAuth2Config } from "../domain";
 import { OAUTH2_CONFIG_TOKEN, Oauth2Service } from "./oauth2.service";
 
+/**
+ * Registers the OAuth2 service and its configuration token as environment
+ * providers.
+ * @param config External configuration object
+ * @returns Environment providers for the OAuth2 service
+ */
 export const provideOAuth2 = (
-    config: IOAuth2Config | null = null,
+    config: IOAuth2Config = {},
 ): EnvironmentProviders =>
     makeEnvironmentProviders([
         Oauth2Service,
         { provide: OAUTH2_CONFIG_TOKEN, useValue: config },
-    ]);
+    ])
