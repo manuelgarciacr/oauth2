@@ -15,7 +15,10 @@
 
 ## Code style
 
-- `.editorconfig` use **4 spaces, double quotes, and semicolons**. No semicolons after and before closing braket. No semicolons at the end of the file. Match neighboring files, not `.editorconfig`.
+- `.editorconfig` sets 4 spaces, double quotes, and semicolons, but it is not enforced. Match neighboring files.
+- Use `;` between consecutive statements when the previous statement does not end with `}`.
+- Never write `;` immediately after `}`. A closing `}` acts as the statement terminator.
+- Do not add a semicolon after the last statement in a block or at the end of the file.
 - One line **if** when no **else** and only one command
 - Start every new TS file with the license header (see checks below), followed by one blank line before imports.
 - Parameter-heavy helpers in `src/functions` use JSDoc with `@param` / `@returns`; model sections and fields use `/** ... */`. Errors and warnings attach a `cause` like `oauth2 <functionName>`.

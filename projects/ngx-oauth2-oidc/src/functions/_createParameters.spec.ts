@@ -34,18 +34,18 @@ describe("createParameters", () => {
             response_type: ["code"],
             token: "refresh-token-value",
             token_type_hint: "refresh_token" as const,
-        };
+        }
 
         const parameters = createParameters(source);
 
         expect(enumerableParameters(parameters)).toEqual(source);
         expect(parameters as unknown).not.toBe(source);
-        expect(parameters.filter).toEqual(jasmine.any(Function));
+        expect(parameters.filter).toEqual(jasmine.any(Function))
     });
 
     it("should return an empty object for an empty source", () => {
         expect(enumerableParameters(createParameters())).toEqual({});
-        expect(enumerableParameters(createParameters({}))).toEqual({});
+        expect(enumerableParameters(createParameters({}))).toEqual({})
     });
 
     it("should ignore undefined and null properties", () => {
@@ -54,14 +54,14 @@ describe("createParameters", () => {
             redirect_uri: null,
         });
 
-        expect(enumerableParameters(parameters)).toEqual({});
+        expect(enumerableParameters(parameters)).toEqual({})
     });
 
     it("should accept any ace_profile value", () => {
-        const aceProfile = { any: ["value"] };
+        const aceProfile = { any: ["value"] }
         const parameters = createFromUnknown({ ace_profile: aceProfile });
 
-        expect(parameters.ace_profile).toBe(aceProfile);
+        expect(parameters.ace_profile).toBe(aceProfile)
     });
 
     it("should accept numeric, array and enumerated parameter types", () => {
@@ -71,33 +71,33 @@ describe("createParameters", () => {
             response_mode: "query" as const,
             display: "popup" as const,
             token_type_hint: "access_token" as const,
-        };
+        }
 
-        expect(enumerableParameters(createParameters(source))).toEqual(source);
+        expect(enumerableParameters(createParameters(source))).toEqual(source)
     });
 
     it("should throw when a property does not exist", () => {
         expect(() => createFromUnknown({ unknown: "value" })).toThrowError(
             'The parameter "unknown" does not exist',
-        );
+        )
     });
 
     it("should reject filter as a source parameter", () => {
         expect(() => createFromUnknown({ filter: "value" })).toThrowError(
             'The parameter "filter" does not exist',
-        );
+        )
     });
 
     it("should attach a cause to unknown property errors", () => {
         let error: unknown;
 
         try {
-            createFromUnknown({ unknown: "value" });
+            createFromUnknown({ unknown: "value" })
         } catch (caught) {
-            error = caught;
+            error = caught
         }
 
-        expect((error as Error).cause).toBe("oauth2 createParameters");
+        expect((error as Error).cause).toBe("oauth2 createParameters")
     });
 
     it("should throw when a property has an invalid type", () => {
@@ -134,7 +134,7 @@ describe("createParameters", () => {
         );
         expect(() =>
             createFromUnknown({ token_type_hint: "invalid" }),
-        ).toThrowError('The parameter "token_type_hint" has an invalid type');
+        ).toThrowError('The parameter "token_type_hint" has an invalid type')
     });
 
     it("should reject invalid prompt values", () => {
@@ -146,7 +146,7 @@ describe("createParameters", () => {
         );
         expect(() => createFromUnknown({ prompt: "login" })).toThrowError(
             'The parameter "prompt" has an invalid type',
-        );
+        )
     });
 
     it("should throw when the source is not an object", () => {
@@ -158,8 +158,8 @@ describe("createParameters", () => {
         );
         expect(() => createFromUnknown("parameters")).toThrowError(
             "The OAuth2 parameters source must be an object",
-        );
-    });
+        )
+    })
 });
 
 describe("filter", () => {
@@ -173,7 +173,7 @@ describe("filter", () => {
         expect(parameters.filter(["access_token", "client_id"])).toEqual({
             access_token: "token",
             client_id: "client",
-        });
+        })
     });
 
     it("should merge custom parameters and overwrite standard ones", () => {
@@ -183,7 +183,7 @@ describe("filter", () => {
         })).toEqual({
             access_token: "override",
             custom: "value",
-        });
+        })
     });
 
     it("should ignore undefined custom parameters", () => {
@@ -191,12 +191,12 @@ describe("filter", () => {
             custom: undefined,
         })).toEqual({
             access_token: "token",
-        });
+        })
     });
 
     it("should not be enumerable", () => {
         expect(Object.keys(parameters)).not.toContain("filter");
-        expect(parameters.filter).toEqual(jasmine.any(Function));
+        expect(parameters.filter).toEqual(jasmine.any(Function))
     });
 
     it("should filter revocation parameters aligned with RFC 7009", () => {
@@ -209,8 +209,8 @@ describe("filter", () => {
         expect(revocation.filter(revocationParameters)).toEqual({
             token: "refresh-token-value",
             token_type_hint: "refresh_token",
-        });
-    });
+        })
+    })
 });
 
 describe("parametersKeys", () => {
@@ -220,12 +220,12 @@ describe("parametersKeys", () => {
         expect(parametersKeys).toContain("response_type");
         expect(parametersKeys).toContain("scope");
         expect(parametersKeys).toContain("token");
-        expect(new Set(parametersKeys).size).toBe(parametersKeys.length);
+        expect(new Set(parametersKeys).size).toBe(parametersKeys.length)
     });
 
     it("should not include the filter method", () => {
-        expect(parametersKeys as readonly string[]).not.toContain("filter");
-    });
+        expect(parametersKeys as readonly string[]).not.toContain("filter")
+    })
 });
 
 describe("endpoint parameter lists", () => {
@@ -240,7 +240,7 @@ describe("endpoint parameter lists", () => {
         for (const list of lists) {
             expect(new Set(list).size).toBe(list.length);
             for (const key of list) {
-                expect(parametersKeys as readonly string[]).toContain(key);
+                expect(parametersKeys as readonly string[]).toContain(key)
             }
         }
     });
@@ -248,6 +248,6 @@ describe("endpoint parameter lists", () => {
     it("should align revocation parameters with RFC 7009", () => {
         expect(revocationParameters).toEqual(["token", "token_type_hint"]);
         expect(revocationParameters as readonly string[]).not.toContain("access_token");
-        expect(revocationParameters as readonly string[]).not.toContain("refresh_token");
-    });
-});
+        expect(revocationParameters as readonly string[]).not.toContain("refresh_token")
+    })
+})

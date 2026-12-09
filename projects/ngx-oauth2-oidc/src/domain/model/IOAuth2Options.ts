@@ -76,4 +76,4 @@ export interface IOAuth2Options {
 
 export const configurationOptions = [
     'tag', 'no_discovery', 'discovery_endpoint'
-] as const satisfies readonly (keyof IOAuth2Options)[];
+] as const satisfies readonly (keyof IOAuth2Options)[]

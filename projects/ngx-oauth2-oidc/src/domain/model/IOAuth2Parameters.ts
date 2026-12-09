@@ -165,5 +165,5 @@ export const tokenParameters = [
 /** Standard parameter names for ID token verification */
 export const verifyTokenParameters = [
     'id_token', 'client_id', 'nonce'
-] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];
+] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[]
 

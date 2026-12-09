@@ -19,7 +19,7 @@ const cause = "oauth2 oauth2ConfigFactory";
  * @returns Configuration object with normalized sections
  */
 const normalizeSections = (ioauth2Config: IOAuth2Config): IOAuth2Config => {
-    const cfg = <IOAuth2Config>{};
+    const cfg = <IOAuth2Config>{}
     const source = toLowerCaseProperties(ioauth2Config);
 
     for (const section of Object.keys(source)) {
@@ -38,7 +38,7 @@ const normalizeSections = (ioauth2Config: IOAuth2Config): IOAuth2Config => {
                 { cause }
             );
 
-        (cfg as Record<string, unknown>)[key] = toLowerCaseProperties(value);
+        (cfg as Record<string, unknown>)[key] = toLowerCaseProperties(value)
     }
 
     return cfg
@@ -101,16 +101,16 @@ const warnUnknownMetadata = (metadata: NonNullable<IOAuth2Config["metadata"]>): 
  */
 export const oauth2ConfigFactory = (ioauth2Config = <IOAuth2Config>{}): IOAuth2Config => {
     if (!ioauth2Config || Object.keys(ioauth2Config).length === 0)
-        return {};
+        return {}
 
     const cfg = normalizeSections(ioauth2Config);
 
-    cfg.options ??= {};
+    cfg.options ??= {}
     validateOptions(cfg.options);
 
     cfg.parameters = normalizeParameters(cfg.parameters);
 
-    cfg.metadata ??= {};
+    cfg.metadata ??= {}
     warnUnknownMetadata(cfg.metadata);
 
     return cfg

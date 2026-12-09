@@ -25,7 +25,7 @@ describe("Oauth2Service", () => {
         });
         service = TestBed.inject(Oauth2Service);
 
-        expect(service).toBeTruthy();
+        expect(service).toBeTruthy()
     });
 
     it("should default to empty config when token is null", () => {
@@ -37,6 +37,6 @@ describe("Oauth2Service", () => {
             ],
         });
         const service = TestBed.inject(Oauth2Service);
-        expect(service).toBeTruthy();
-    });
-});
+        expect(service).toBeTruthy()
+    })
+})

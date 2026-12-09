@@ -18,10 +18,10 @@ describe("NgxOauth2OidcComponent", () => {
 
         fixture = TestBed.createComponent(NgxOauth2OidcComponent);
         component = fixture.componentInstance;
-        fixture.detectChanges();
+        fixture.detectChanges()
     });
 
     it("should create", () => {
-        expect(component).toBeTruthy();
-    });
-});
+        expect(component).toBeTruthy()
+    })
+})

@@ -159,7 +159,7 @@ const isParameterKey = (key: string): key is keyof Omit<IOAuth2Parameters, "filt
 const validateParameters = (
     source: IOAuth2CustomParameters,
 ): Record<string, unknown> => {
-    const parameters: Record<string, unknown> = {};
+    const parameters: Record<string, unknown> = {}
 
     for (const [key, value] of Object.entries(source)) {
         // Reject properties that are not defined in IOAuth2Parameters
@@ -178,11 +178,11 @@ const validateParameters = (
                 cause: "oauth2 createParameters",
             });
 
-        parameters[key] = value;
+        parameters[key] = value
     }
 
-    return parameters;
-};
+    return parameters
+}
 
 /**
  * Creates the `filter` method for an OAuth2 parameters object.
@@ -202,7 +202,7 @@ const createFilterMethod = (parameters: Record<string, unknown>) =>
         // Copy the requested standard parameters that are present
         for (const key of keys) {
             if (key in parameters && (parameters as any)[key] !== undefined) {
-                (result as any)[key] = (parameters as any)[key];
+                (result as any)[key] = (parameters as any)[key]
             }
         }
 
@@ -210,13 +210,13 @@ const createFilterMethod = (parameters: Record<string, unknown>) =>
         if (customParameters) {
             for (const key of Object.keys(customParameters)) {
                 if (customParameters[key] !== undefined) {
-                    (result as any)[key] = customParameters[key];
+                    (result as any)[key] = customParameters[key]
                 }
             }
         }
 
-        return result;
-    };
+        return result
+    }
 
 /**
  * Creates a validated OAuth2 parameters object from a plain source object.
@@ -240,5 +240,5 @@ export const createParameters = (source: IOAuth2CustomParameters = {}, functionN
         configurable: false,
     });
 
-    return parameters as Omit<IOAuth2Parameters, 'filter'> as IOAuth2Parameters;
-};
+    return parameters as Omit<IOAuth2Parameters, 'filter'> as IOAuth2Parameters
+}

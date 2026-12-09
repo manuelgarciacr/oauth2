@@ -147,4 +147,4 @@ export const metadataFields = [
   "userinfo_encryption_enc_values_supported",
   "userinfo_endpoint",
   "userinfo_signing_alg_values_supported",
-] as const satisfies readonly (keyof IOAuth2Metadata)[];
+] as const satisfies readonly (keyof IOAuth2Metadata)[]

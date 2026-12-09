@@ -17,5 +17,5 @@ export {
   tokenParameters,
   verifyTokenParameters,
 } from "./model/IOAuth2Parameters";
-export type { authorizationGrantType, parameterType, urlType } from "./model/types";
+export type { authorizationGrantType, parameterType, urlType } from "./model/types"
 
