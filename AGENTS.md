@@ -15,7 +15,7 @@
 
 ## Code style
 
-- `.editorconfig` use **4 spaces, double quotes, and semicolons**. No semicolons after and before closing braket. Match neighboring files, not `.editorconfig`.
+- `.editorconfig` use **4 spaces, double quotes, and semicolons**. No semicolons after and before closing braket. No semicolons at the end of the file. Match neighboring files, not `.editorconfig`.
 - One line **if** when no **else** and only one command
 - Start every new TS file with the license header (see checks below), followed by one blank line before imports.
 - Parameter-heavy helpers in `src/functions` use JSDoc with `@param` / `@returns`; model sections and fields use `/** ... */`. Errors and warnings attach a `cause` like `oauth2 <functionName>`.
