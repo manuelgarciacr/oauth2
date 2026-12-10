@@ -194,6 +194,14 @@ describe("filter", () => {
         })
     });
 
+    it("should remove a selected parameter when a custom parameter is undefined", () => {
+        expect(parameters.filter(["access_token", "client_id"], {
+            access_token: undefined,
+        })).toEqual({
+            client_id: "client",
+        })
+    });
+
     it("should not be enumerable", () => {
         expect(Object.keys(parameters)).not.toContain("filter");
         expect(parameters.filter).toEqual(jasmine.any(Function))

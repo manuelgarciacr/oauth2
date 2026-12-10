@@ -206,12 +206,19 @@ const createFilterMethod = (parameters: Record<string, unknown>) =>
             }
         }
 
-        // Custom parameters overwrite standard ones
+        // Custom parameters overwrite standard ones; undefined removes an existing key
         if (customParameters) {
             for (const key of Object.keys(customParameters)) {
-                if (customParameters[key] !== undefined) {
-                    (result as any)[key] = customParameters[key]
+                const value = customParameters[key]
+
+                if (value === undefined) {
+                    if (Object.hasOwn(result, key))
+                        delete (result as Record<string, unknown>)[key]
+
+                    continue
                 }
+
+                (result as any)[key] = value
             }
         }
 
