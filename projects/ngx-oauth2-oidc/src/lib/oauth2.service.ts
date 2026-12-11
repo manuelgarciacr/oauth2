@@ -8,7 +8,8 @@
 
 import { Inject, Injectable, InjectionToken, inject } from "@angular/core";
 import { IOAuth2Config, IOAuth2CustomParameters } from "../domain";
-import { createParameters, discovery, oauth2ConfigFactory } from "../functions";
+//import { createParameters, discovery, oauth2ConfigFactory } from "../functions";
+import { createMetadata, createParameters, oauth2ConfigFactory } from "../functions";
 import { HttpClient } from "@angular/common/http";
 
 export const OAUTH2_CONFIG_TOKEN = new InjectionToken<IOAuth2Config>(
@@ -82,6 +83,34 @@ export class Oauth2Service {
     }
 
     /**
+     * Merges the given metadata into the current configuration.
+     * Incoming fields are validated with `createMetadata`. A field set to
+     * `null` or `undefined` is removed from the current configuration.
+     * @param metadata Metadata fields to merge into the configuration
+     */
+    private setMetadata(metadata: Record<string, unknown>): void {
+        const merged = {
+            ...((this._config.metadata ?? {}) as unknown as Record<string, unknown>),
+        };
+
+        // Validate incoming fields before mutating the current configuration.
+        const validated = createMetadata(metadata, "setMetadata")
+
+        for (const [key, value] of Object.entries(metadata)) {
+            if (value === undefined || value === null)
+                delete merged[key]
+        }
+
+        for (const [key, value] of Object.entries(
+            validated as unknown as Record<string, unknown>,
+        )) {
+            merged[key] = value
+        }
+
+        this._config.metadata = merged as IOAuth2Config["metadata"]
+    }
+
+    /**
      * Endpoint parameter precedence:
      * - `config.parameters` provides the base parameters applicable to each endpoint.
      * - Endpoint-specific custom parameters (`config.<endpoint>`) can override standard parameters.
@@ -98,13 +127,14 @@ export class Oauth2Service {
      * @param url Optional discovery endpoint URL override
      * @returns Discovery metadata response
      */
-    discovery = (customParameters: IOAuth2CustomParameters = {}, url?: string) => {
-        return discovery(
-            this.httpClient,
-            (parameters: IOAuth2CustomParameters) => this.setParameters(parameters),
-            customParameters,
-            url,
-        )
-    };
+    // discovery = (customParameters: IOAuth2CustomParameters = {}, url?: string) => {
+    //     return discovery(
+    //         this.httpClient,
+    //         this.config,
+    //         (parameters: IOAuth2CustomParameters) => this.setParameters(parameters),
+    //         customParameters,
+    //         url,
+    //     )
+    // };
 
 }

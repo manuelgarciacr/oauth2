@@ -5,6 +5,8 @@
  * Specs for the OAuth2 configuration service
  */
 
+import { provideHttpClient } from "@angular/common/http";
+import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { IOAuth2Config, IOAuth2CustomParameters } from "../domain";
 import { OAUTH2_CONFIG_TOKEN, Oauth2Service } from "./oauth2.service";
@@ -12,7 +14,11 @@ import { OAUTH2_CONFIG_TOKEN, Oauth2Service } from "./oauth2.service";
 describe("Oauth2Service", () => {
     const createService = (config: IOAuth2Config = {}): Oauth2Service => {
         TestBed.configureTestingModule({
-            providers: [{ provide: OAUTH2_CONFIG_TOKEN, useValue: config }],
+            providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                { provide: OAUTH2_CONFIG_TOKEN, useValue: config },
+            ],
         });
 
         return TestBed.inject(Oauth2Service)
@@ -28,6 +34,14 @@ describe("Oauth2Service", () => {
         (service as unknown as {
             setParameters: (parameters: IOAuth2CustomParameters) => void
         }).setParameters(parameters)
+
+    const setMetadata = (
+        service: Oauth2Service,
+        metadata: Record<string, unknown>,
+    ): void =>
+        (service as unknown as {
+            setMetadata: (metadata: Record<string, unknown>) => void
+        }).setMetadata(metadata)
 
     it("should be created", () => {
         expect(createService()).toBeTruthy()
@@ -153,5 +167,84 @@ describe("Oauth2Service", () => {
             setParameters(service, { client_id: 123 } as unknown as IOAuth2CustomParameters),
         ).toThrowError('The parameter "client_id" has an invalid type');
         expect(configOf(service).parameters?.client_id).toBe("abc")
+    })
+
+    it("should merge metadata and keep existing fields", () => {
+        const service = createService({
+            metadata: { issuer: "https://issuer.example.com" },
+        } as unknown as IOAuth2Config);
+
+        setMetadata(service, { authorization_endpoint: "https://issuer.example.com/authorize" });
+
+        const metadata = configOf(service).metadata
+
+        expect(metadata?.issuer).toBe("https://issuer.example.com");
+        expect(metadata?.authorization_endpoint).toBe("https://issuer.example.com/authorize")
+    })
+
+    it("should overwrite an existing metadata field", () => {
+        const service = createService({
+            metadata: { issuer: "https://old.example.com" },
+        } as unknown as IOAuth2Config);
+
+        setMetadata(service, { issuer: "https://new.example.com" });
+
+        expect(configOf(service).metadata?.issuer).toBe("https://new.example.com")
+    })
+
+    it("should remove a metadata field when the value is null", () => {
+        const service = createService({
+            metadata: {
+                issuer: "https://issuer.example.com",
+                authorization_endpoint: "https://issuer.example.com/authorize",
+            },
+        } as unknown as IOAuth2Config);
+
+        setMetadata(service, { issuer: null });
+
+        const metadata = configOf(service).metadata
+
+        expect(metadata?.issuer).toBeUndefined();
+        expect(metadata?.authorization_endpoint).toBe("https://issuer.example.com/authorize")
+    })
+
+    it("should remove a metadata field when the value is undefined", () => {
+        const service = createService({
+            metadata: { issuer: "https://issuer.example.com" },
+        } as unknown as IOAuth2Config);
+
+        setMetadata(service, { issuer: undefined });
+
+        expect(configOf(service).metadata?.issuer).toBeUndefined()
+    })
+
+    it("should keep unknown metadata fields and warn about them", () => {
+        const errorSpy = spyOn(console, "error");
+        const service = createService({
+            metadata: { issuer: "https://issuer.example.com" },
+        } as unknown as IOAuth2Config);
+
+        setMetadata(service, { unknown_field: "value" });
+
+        expect(errorSpy).toHaveBeenCalled();
+        expect(errorSpy.calls.mostRecent().args[0]).toBe(
+            'WARNING: Unexpected metadata field "unknown_field".'
+        );
+        expect(errorSpy.calls.mostRecent().args[1]).toEqual({
+            cause: "oauth2 setMetadata",
+        });
+        expect((configOf(service).metadata as Record<string, unknown>)["unknown_field"]).toBe("value");
+        expect(configOf(service).metadata?.issuer).toBe("https://issuer.example.com")
+    })
+
+    it("should throw on invalid metadata types without mutating the config", () => {
+        const service = createService({
+            metadata: { issuer: "https://issuer.example.com" },
+        } as unknown as IOAuth2Config);
+
+        expect(() => setMetadata(service, { issuer: 123 })).toThrowError(
+            'The metadata field "issuer" has an invalid type',
+        );
+        expect(configOf(service).metadata?.issuer).toBe("https://issuer.example.com")
     })
 })
