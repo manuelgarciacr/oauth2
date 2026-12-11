@@ -28,21 +28,26 @@ export class Oauth2Service {
         this.config = config
     }
 
-    // Getter intentionally not exposed: it would return the internal object by
-    // reference, so consumers could mutate the normalized config and bypass
-    // validation. If it is ever enabled, return a copy instead. Note that
-    // `parameters.filter` is a non-enumerable function bound to the original
-    // parameters object: a plain clone loses it, and it must be rebuilt.
-    //
-    // get config(): IOAuth2Config {
-    //     return { ...this._config }
-    // }
+    /**
+     * Current normalized configuration.
+     */
+    private get config(): IOAuth2Config {
+        return this._config
+    }
 
     /**
      * Replaces the current configuration with a normalized copy.
      */
-    set config(config: IOAuth2Config) {
+    private set config(config: IOAuth2Config) {
         this._config = oauth2ConfigFactory(config)
+    }
+
+    /**
+     * Replaces the current configuration with a normalized copy.
+     * @param config External configuration object
+     */
+    setConfig(config: IOAuth2Config = {}): void {
+        this.config = config
     }
 
     /**

@@ -61,9 +61,9 @@ describe("Oauth2Service", () => {
             .toThrowError(/Unexpected initial configuration section/)
     });
 
-    it("should replace the config on assignment", () => {
+    it("should replace the config with setConfig", () => {
         const service = createService({ options: {} });
-        service.config = { OPTIONS: { TAG: "other" } } as unknown as IOAuth2Config;
+        service.setConfig({ OPTIONS: { TAG: "other" } } as unknown as IOAuth2Config);
 
         expect(configOf(service).options?.tag).toBe("other")
     })
