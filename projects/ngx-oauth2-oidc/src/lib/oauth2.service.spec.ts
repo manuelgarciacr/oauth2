@@ -6,7 +6,7 @@
  */
 
 import { TestBed } from "@angular/core/testing";
-import { IOAuth2Config } from "../domain";
+import { IOAuth2Config, IOAuth2CustomParameters } from "../domain";
 import { OAUTH2_CONFIG_TOKEN, Oauth2Service } from "./oauth2.service";
 
 describe("Oauth2Service", () => {
@@ -20,6 +20,14 @@ describe("Oauth2Service", () => {
 
     const configOf = (service: Oauth2Service): IOAuth2Config =>
         (service as unknown as { _config: IOAuth2Config })._config
+
+    const setParameters = (
+        service: Oauth2Service,
+        parameters: IOAuth2CustomParameters,
+    ): void =>
+        (service as unknown as {
+            setParameters: (parameters: IOAuth2CustomParameters) => void
+        }).setParameters(parameters)
 
     it("should be created", () => {
         expect(createService()).toBeTruthy()
@@ -58,5 +66,92 @@ describe("Oauth2Service", () => {
         service.config = { OPTIONS: { TAG: "other" } } as unknown as IOAuth2Config;
 
         expect(configOf(service).options?.tag).toBe("other")
+    })
+
+    it("should merge parameters and keep existing ones", () => {
+        const service = createService({
+            parameters: { redirect_uri: "https://app.example.com/cb" },
+        } as unknown as IOAuth2Config);
+
+        setParameters(service, { client_id: "abc" });
+
+        const parameters = configOf(service).parameters
+
+        expect(parameters?.redirect_uri).toBe("https://app.example.com/cb");
+        expect(parameters?.client_id).toBe("abc")
+    })
+
+    it("should overwrite an existing parameter", () => {
+        const service = createService({
+            parameters: { client_id: "old" },
+        } as unknown as IOAuth2Config);
+
+        setParameters(service, { client_id: "new" });
+
+        expect(configOf(service).parameters?.client_id).toBe("new")
+    })
+
+    it("should remove a parameter when the value is null", () => {
+        const service = createService({
+            parameters: {
+                client_id: "abc",
+                redirect_uri: "https://app.example.com/cb",
+            },
+        } as unknown as IOAuth2Config);
+
+        setParameters(service, { client_id: null } as unknown as IOAuth2CustomParameters);
+
+        const parameters = configOf(service).parameters
+
+        expect(parameters?.client_id).toBeUndefined();
+        expect(parameters?.redirect_uri).toBe("https://app.example.com/cb")
+    })
+
+    it("should remove a parameter when the value is undefined", () => {
+        const service = createService({
+            parameters: { client_id: "abc" },
+        } as unknown as IOAuth2Config);
+
+        setParameters(service, { client_id: undefined });
+
+        expect(configOf(service).parameters?.client_id).toBeUndefined()
+    })
+
+    it("should keep the filter method after updating parameters", () => {
+        const service = createService({
+            parameters: { redirect_uri: "https://app.example.com/cb" },
+        } as unknown as IOAuth2Config);
+
+        setParameters(service, { client_id: "abc" });
+
+        const parameters = configOf(service).parameters
+
+        expect(parameters?.filter).toEqual(jasmine.any(Function));
+        expect(parameters?.filter(["client_id", "redirect_uri"])).toEqual({
+            client_id: "abc",
+            redirect_uri: "https://app.example.com/cb",
+        })
+    })
+
+    it("should throw on unknown parameters without mutating the config", () => {
+        const service = createService({
+            parameters: { client_id: "abc" },
+        } as unknown as IOAuth2Config);
+
+        expect(() => setParameters(service, { unknown: "value" })).toThrowError(
+            'The parameter "unknown" does not exist',
+        );
+        expect(configOf(service).parameters?.client_id).toBe("abc")
+    })
+
+    it("should throw on invalid parameter types without mutating the config", () => {
+        const service = createService({
+            parameters: { client_id: "abc" },
+        } as unknown as IOAuth2Config);
+
+        expect(() =>
+            setParameters(service, { client_id: 123 } as unknown as IOAuth2CustomParameters),
+        ).toThrowError('The parameter "client_id" has an invalid type');
+        expect(configOf(service).parameters?.client_id).toBe("abc")
     })
 })
