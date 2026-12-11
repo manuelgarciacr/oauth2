@@ -52,9 +52,9 @@ export interface IOAuth2Options {
 
     /**
      * If true, the revocation endpoint includes the the token in the authorization
-     *  header. Default is false.
+     *  header. This is not RFC 7009 compliant. Default is false.
      */
-    //revocation_header: false,
+    revocation_bearer_header?: boolean,
 
     /**
      * Predefined discovery document URI.
@@ -71,9 +71,9 @@ export interface IOAuth2Options {
      * 'Content-Type' header value for GET/POST requests (without HREF
      *      redirection) from endpoints. Default "application/x-www-form-urlencoded".
      */
-    //content_type: "",
+    content_type?: string,
 }
 
 export const configurationOptions = [
-    'tag', 'no_discovery', 'discovery_endpoint'
+    'content_type', 'discovery_endpoint', 'no_discovery', 'revocation_bearer_header', 'tag'
 ] as const satisfies readonly (keyof IOAuth2Options)[]
