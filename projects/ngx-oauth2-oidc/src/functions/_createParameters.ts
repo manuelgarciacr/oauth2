@@ -5,35 +5,9 @@
  * Validated OAuth2 parameter object factory and runtime parameter validators
  */
 
-import { urlType, IOAuth2Parameters, IOAuth2CustomParameters } from "../domain";
-
-/** Parameter value validator */
-type ParameterValidator = (value: unknown) => boolean;
-
-/** Checks whether a value is a string */
-const isString = (value: unknown): value is string =>
-    typeof value === "string";
-
-/** Checks whether a value is a number */
-const isNumber = (value: unknown): value is number =>
-    typeof value === "number";
-
-/** Checks whether a value is a urlType */
-const isUrlType = (value: unknown): value is urlType =>
-    typeof value === "string";
-
-/** Builds a validator for arrays whose items match the given guard */
-const isArrayOf = <T>(guard: (value: unknown) => value is T) =>
-    (value: unknown): value is T[] =>
-        Array.isArray(value) && value.every(guard);
-
-/** Builds a validator for values included in the allowed list */
-const isOneOf = <T extends string>(...values: readonly T[]) =>
-    (value: unknown): value is T =>
-        typeof value === "string" && values.includes(value as T);
-
-/** Accepts any value */
-const isAny = (_value: unknown): boolean => true;
+import { IOAuth2Parameters, IOAuth2CustomParameters } from "../domain";
+import { isObject } from "../utils";
+import { ValueValidator, isAny, isArrayOf, isNumber, isOneOf, isString, isUrlType } from "./_validators";
 
 const promptValues = ["login", "consent", "select_account"] as const;
 
@@ -125,7 +99,7 @@ const parameterValidators = {
     upgraded: isAny,
     username: isString,
     vtr: isString,
-} satisfies Record<keyof Omit<IOAuth2Parameters, "filter">, ParameterValidator>;
+} satisfies Record<keyof Omit<IOAuth2Parameters, "filter">, ValueValidator>;
 
 // Previous version of parametersKeys, kept as reference:
 // export const parametersKeys = ["access_token", "ace_client_recipientid", "ace_profile",
@@ -232,7 +206,7 @@ const createFilterMethod = (parameters: Record<string, unknown>) =>
  * @throws If the source is not an object, a property does not exist or has an invalid type
  */
 export const createParameters = (source: IOAuth2CustomParameters = {}, functionName = ""): IOAuth2Parameters => {
-    if (source === null || typeof source !== "object" || Array.isArray(source))
+    if (!isObject(source))
         throw new Error("The OAuth2 parameters source must be an object", {
             cause: `oauth2 ${functionName}`,
         });
