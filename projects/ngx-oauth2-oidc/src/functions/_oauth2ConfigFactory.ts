@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: MIT
  *
  * Builds a normalized OAuth2 configuration from an external config object:
- * lowercases section/key names, validates sections and options, normalizes
- * parameters, and warns about unknown metadata fields.
+ * lowercases section/key names, validates sections and options, and normalizes
+ * parameters and metadata.
  */
 
-import { IOAuth2Config, IOAuth2CustomParameters, configSections, configurationOptions, metadataFields } from "../domain";
+import { IOAuth2Config, IOAuth2CustomParameters, configSections, configurationOptions } from "../domain";
 import { isObject, toLowerCaseProperties } from "../utils";
-import { createParameters } from ".";
+import { createMetadata, createParameters } from ".";
 
 const cause = "oauth2 oauth2ConfigFactory";
 
@@ -80,20 +80,15 @@ const normalizeParameters = (parameters: IOAuth2Config["parameters"]) => {
 }
 
 /**
- * Warns about unknown metadata fields.
+ * Builds validated metadata.
  * @param metadata Provider metadata
+ * @returns Validated metadata
  */
-const warnUnknownMetadata = (metadata: NonNullable<IOAuth2Config["metadata"]>): void => {
-    const unknown = Object.keys(metadata).filter(
-        field => !(metadataFields as readonly string[]).includes(field)
-    );
-
-    if (unknown.length)
-        console.error(
-            `WARNING: Unexpected metadata fields ${unknown.join(", ")}.`,
-            { cause }
-        )
-}
+const normalizeMetadata = (metadata: IOAuth2Config["metadata"]): IOAuth2Config["metadata"] =>
+    createMetadata(
+        (metadata ?? {}) as unknown as Record<string, unknown>,
+        "oauth2ConfigFactory",
+    )
 
 /**
  * Builds a normalized OAuth2 configuration from an external config object.
@@ -110,8 +105,7 @@ export const oauth2ConfigFactory = (
 
     cfg.parameters = normalizeParameters(cfg.parameters);
 
-    cfg.metadata ??= {}
-    warnUnknownMetadata(cfg.metadata);
+    cfg.metadata = normalizeMetadata(cfg.metadata);
 
     return cfg
 }

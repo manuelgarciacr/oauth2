@@ -126,7 +126,7 @@ describe("oauth2ConfigFactory", () => {
 
         expect(errorSpy).toHaveBeenCalled();
         expect(errorSpy.calls.mostRecent().args[0]).toBe(
-            "WARNING: Unexpected metadata fields unknown_field."
+            'WARNING: Unexpected metadata field "unknown_field".'
         );
         expect(errorSpy.calls.mostRecent().args[1]).toEqual({
             cause: "oauth2 oauth2ConfigFactory",

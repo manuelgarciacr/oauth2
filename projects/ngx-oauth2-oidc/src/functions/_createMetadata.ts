@@ -114,7 +114,7 @@ export const createMetadata = (
         // Keep unknown metadata fields and warn about them
         if (!isMetadataField(key)) {
             console.error(`WARNING: Unexpected metadata field "${key}".`, {
-                cause: "oauth2 createMetadata",
+                cause: `oauth2 ${functionName}`,
             });
             metadata[key] = value
 
