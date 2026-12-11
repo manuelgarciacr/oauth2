@@ -6,9 +6,10 @@
  * configuration built by `oauth2ConfigFactory`.
  */
 
-import { Inject, Injectable, InjectionToken } from "@angular/core";
+import { Inject, Injectable, InjectionToken, inject } from "@angular/core";
 import { IOAuth2Config, IOAuth2CustomParameters } from "../domain";
-import { createParameters, oauth2ConfigFactory } from "../functions";
+import { createParameters, discovery, oauth2ConfigFactory } from "../functions";
+import { HttpClient } from "@angular/common/http";
 
 export const OAUTH2_CONFIG_TOKEN = new InjectionToken<IOAuth2Config>(
     "OAuth2 Config",
@@ -19,6 +20,7 @@ export const OAUTH2_CONFIG_TOKEN = new InjectionToken<IOAuth2Config>(
 })
 export class Oauth2Service {
     private _config: IOAuth2Config = {}
+    private readonly httpClient = inject(HttpClient);
 
     constructor(
         @Inject(OAUTH2_CONFIG_TOKEN) config: IOAuth2Config = {},
@@ -75,25 +77,29 @@ export class Oauth2Service {
     }
 
     /**
-     * Each endpoint uses the parameters defined within the 'parameters' section (config.parameters)
-     *      that are applicable to it. Custom endpoint parameters (config.endpoint_name} can
-     *      override standard parameters. Inline custom parameters (o auth2Service.endpoint(customParameters, ...) )
-     *      can override the configured parameters (standard or custom). An inline parameter with a
-     *      null value removes the configured parameter ( oauth2Service.endpoint({parm: null}, ...) ).
+     * Endpoint parameter precedence:
+     * - `config.parameters` provides the base parameters applicable to each endpoint.
+     * - Endpoint-specific custom parameters (`config.<endpoint>`) can override standard parameters.
+     * - Inline custom parameters (`oauth2Service.endpoint(customParameters, ...)`) can override
+     *   configured parameters.
+     * - An inline parameter set to `null` or `undefined` removes that parameter from the
+     *   current configuration.
      */
 
     /**
-     * @param customParameters
-     * @param url
-     * @returns
+     * Fetches the provider discovery document and stores the resulting metadata
+     * in the configuration.
+     * @param customParameters Custom parameters merged into the configuration before the request
+     * @param url Optional discovery endpoint URL override
+     * @returns Discovery metadata response
      */
-    // discovery = (customParameters = <IOAuth2CustomParameters>{}, url?: string) => {
-    //     return _discovery(
-    //         this.http,
-    //         this._config, // Parameter passed by reference and updated (config.metadata)
-    //         customParameters,
-    //         url
-    //     );
-    // };
+    discovery = (customParameters: IOAuth2CustomParameters = {}, url?: string) => {
+        return discovery(
+            this.httpClient,
+            (parameters: IOAuth2CustomParameters) => this.setParameters(parameters),
+            customParameters,
+            url,
+        )
+    };
 
 }

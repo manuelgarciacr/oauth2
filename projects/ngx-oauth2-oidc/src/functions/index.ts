@@ -5,7 +5,8 @@
  * Barrel of functions
  */
 
-// export { discovery } from "./_discovery";
 export { createParameters } from "./_createParameters";
+export { discovery } from "./_discovery";
 export { mountUrl } from "./_mounrUrl";
-export { oauth2ConfigFactory } from "./_oauth2ConfigFactory"
+export { oauth2ConfigFactory } from "./_oauth2ConfigFactory";
+//export { request } from "./_request"
