@@ -56,6 +56,13 @@ describe("parseParameters", () => {
         expect(parameters.prompt).toEqual(["login", "consent"])
     });
 
+    it("should keep claims with valid JSON as a string", () => {
+        const claims = JSON.stringify({ userinfo: { email: { essential: true } } })
+        const parameters = parseParameters({ claims });
+
+        expect(parameters.claims).toBe(claims)
+    });
+
     it("should ignore empty string values", () => {
         const parameters = parseParameters({
             access_token: "",

@@ -76,6 +76,25 @@ describe("createParameters", () => {
         expect(enumerableParameters(createParameters(source))).toEqual(source)
     });
 
+    it("should accept claims containing valid JSON", () => {
+        const claims = JSON.stringify({ id_token: { name: { essential: true } } })
+        const parameters = createParameters({ claims });
+
+        expect(parameters.claims).toBe(claims)
+    });
+
+    it("should reject claims without valid JSON", () => {
+        expect(() => createFromUnknown({ claims: "not json" })).toThrowError(
+            'The parameter "claims" has an invalid type',
+        );
+        expect(() => createFromUnknown({ claims: "{" })).toThrowError(
+            'The parameter "claims" has an invalid type',
+        );
+        expect(() => createFromUnknown({ claims: 123 })).toThrowError(
+            'The parameter "claims" has an invalid type',
+        )
+    });
+
     it("should throw when a property does not exist", () => {
         expect(() => createFromUnknown({ unknown: "value" })).toThrowError(
             'The parameter "unknown" does not exist',

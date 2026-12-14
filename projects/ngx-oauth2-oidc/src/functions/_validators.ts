@@ -18,6 +18,19 @@ export const isString = (value: unknown): value is string =>
 export const isNumber = (value: unknown): value is number =>
     typeof value === "number";
 
+/** Checks whether a value is a string containing valid JSON */
+export const isJsonString = (value: unknown): value is string => {
+    if (typeof value !== "string")
+        return false
+
+    try {
+        JSON.parse(value)
+        return true
+    } catch {
+        return false
+    }
+}
+
 /** Checks whether a value is a boolean */
 export const isBoolean = (value: unknown): value is boolean =>
     typeof value === "boolean";
