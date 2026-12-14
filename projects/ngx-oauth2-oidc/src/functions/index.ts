@@ -10,4 +10,5 @@ export { createParameters } from "./_createParameters";
 //export { discovery } from "./_discovery";
 export { mountUrl } from "./_mounrUrl";
 export { oauth2ConfigFactory } from "./_oauth2ConfigFactory";
+export { parseParameters } from "./_parseParameters";
 //export { request } from "./_request"
