@@ -5,6 +5,11 @@
 - Angular 18 CLI workspace with **no default project**: pass a project name to `ng build`, `ng serve`, and `ng test`. The deliverable is `projects/ngx-oauth2-oidc`; `projects/sandbox-sta` (standalone) and `projects/sandbox-mod` (NgModule) are generated, gitignored test apps.
 - Library entrypoint is `projects/ngx-oauth2-oidc/src/public-api.ts`. `src/domain` and `src/functions` are internal until re-exported there. The `ng-add` schematic registers `provideOAuth2()` in `app.config.ts` or `app.module.ts` depending on whether the target app is standalone.
 
+## Git workflow
+
+- Do not commit changes unless the user explicitly asks for it.
+- When asked to commit, use a brief, English, one-line commit message.
+
 ## Naming conventions
 
 - Domain interfaces use `I` + PascalCase (`IOAuth2Config`, `IOAuth2Options`, `IOAuth2Metadata`, `IOAuth2Parameters`); the schematic DTO is plain `Schema`. Type aliases are lower camelCase with a `Type` suffix (`urlType`, `parameterType`, `customParametersType`).
