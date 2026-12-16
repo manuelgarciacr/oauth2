@@ -7,6 +7,9 @@
 
 export type authorizationGrantType = "code" | "implicit" | "hybrid" | "free";
 
+/** Runtime value validator */
+export type valueValidatorType = (value: unknown) => boolean;
+
 export type jsonType =
     | boolean
     | string

@@ -5,9 +5,9 @@
  * Validated OAuth2 parameter object factory and runtime parameter validators
  */
 
-import { IOAuth2Parameters, IOAuth2CustomParameters } from "../domain";
+import { IOAuth2CustomParameters, IOAuth2Parameters, valueValidatorType } from "../domain";
 import { isObject } from "../utils";
-import { ValueValidator, isAny, isArrayOf, isClaims, isNumber, isOneOf, isPrompt, isString, isUrlType } from "./_validators";
+import { isAny, isArrayOf, isClaims, isNumber, isOneOf, isPrompt, isString, isUrlType } from "./_validators";
 
 /** Runtime validators for OAuth2 parameters */
 const parameterValidators = {
@@ -87,22 +87,7 @@ const parameterValidators = {
     upgraded: isAny,
     username: isString,
     vtr: isString,
-} satisfies Record<keyof Omit<IOAuth2Parameters, "filter">, ValueValidator>;
-
-// Previous version of parametersKeys, kept as reference:
-// export const parametersKeys = ["access_token", "ace_client_recipientid", "ace_profile",
-//     "ace_server_recipientid", "acr_values", "actor_token", "actor_token_type", "assertion",
-//     "aud", "audience", "authorization_details", "claim_token", "claims", "claims_locales",
-//     "client_assertion", "client_assertion_type", "client_id", "client_secret", "cnf", "code",
-//     "code_challenge", "code_challenge_method", "code_verifier", "device_code", "display",
-//     "dpop_jkt", "error", "error_description", "error_uri", "exp", "expires_in", "grant_type",
-//     "iat", "id_token", "id_token_hint", "iss", "issued_token_type", "jti", "kdcchallenge",
-//     "login_hint", "max_age", "nbf", "nfv_token", "nonce", "nonce1", "nonce2", "password",
-//     "pct", "prompt", "redirect_uri", "refresh_token", "registration", "req_cnf", "request",
-//     "request_uri", "requested_token_type", "resource", "response_mode", "response_type",
-//     "rpt", "rs_cnf", "scope", "session_state", "sign_info", "state", "sub", "subject_token",
-//     "subject_token_type", "ticket", "token_type", "token_type_hint", "ui_locales",
-//     "upgraded", "username", "vtr"] as const satisfies readonly (keyof OAuth2Parameters)[];
+} satisfies Record<keyof Omit<IOAuth2Parameters, "filter">, valueValidatorType>;
 
 export const parametersKeys = Object.keys(parameterValidators) as
     (keyof Omit<IOAuth2Parameters, "filter">)[];

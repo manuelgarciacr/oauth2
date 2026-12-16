@@ -12,9 +12,6 @@ import { isObject } from "../utils";
 /* Generic validators                                                         */
 /* -------------------------------------------------------------------------- */
 
-/** Runtime value validator */
-export type ValueValidator = (value: unknown) => boolean;
-
 /** Checks whether a value is a string */
 export const isString = (value: unknown): value is string =>
     typeof value === "string";
@@ -86,7 +83,7 @@ export const isClaims = (value: unknown): value is Record<string, jsonType> =>
 /* -------------------------------------------------------------------------- */
 
 /** Validates an array of strings */
-export const stringArray = isArrayOf(isString);
+export const isStringArray = isArrayOf(isString);
 
 /** Validates an object whose values are strings */
 export const isStringRecord = (value: unknown): value is Record<string, string> =>
