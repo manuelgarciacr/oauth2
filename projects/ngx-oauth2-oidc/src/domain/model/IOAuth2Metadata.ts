@@ -43,7 +43,7 @@ string[], // JSON array containing a list of the JWS signing algorithms supporte
     introspection_signing_alg_values_supported?: string[], // JSON array containing a list of algorithms supported by the authorization server for introspection response signing.	IETF	[RFC-ietf-oauth-jwt-introspection-response-12, Section 7]
     issuer?: string, // Authorization server's issuer identifier URL	IESG	[RFC8414, Section 2]
     jwks_uri?: urlType, // URL of the authorization server's JWK Set document	IESG	[RFC8414, Section 2]
-    mtls_endpoint_aliases?: string[], // JSON object containing alternative authorization server endpoints, which a client intending to do mutual TLS will use in preference to the conventional endpoints.	IESG	[RFC8705, Section 5]
+    mtls_endpoint_aliases?: Record<string, string>, // JSON object containing alternative authorization server endpoints, which a client intending to do mutual TLS will use in preference to the conventional endpoints.	IESG	[RFC8705, Section 5]
     nfv_token_encryption_alg_values_supported?: string[], // JSON array containing a list of the JWE encryption algorithms (alg values) supported by the server to encode the JWT used as NFV Token	[ETSI]	[ETSI GS NFV-SEC 022 V2.7.1]
     nfv_token_encryption_enc_values_supported?: string[], // JSON array containing a list of the JWE encryption algorithms (enc values) supported by the server to encode the JWT used as NFV Token	[ETSI]	[ETSI GS NFV-SEC 022 V2.7.1]
     nfv_token_signing_alg_values_supported?: string[], // JSON array containing a list of the JWS signing algorithms supported by the server for signing the JWT used as NFV Token	[ETSI]	[ETSI GS NFV-SEC 022 V2.7.1]

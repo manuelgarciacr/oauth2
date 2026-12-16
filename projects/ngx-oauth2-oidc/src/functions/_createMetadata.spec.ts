@@ -62,6 +62,20 @@ describe("createMetadata", () => {
         expect(metadata.issuer).toBe("https://issuer.example.com")
     });
 
+    it("should accept mtls endpoint aliases as a string record", () => {
+        const metadata = createMetadata({
+            mtls_endpoint_aliases: {
+                token_endpoint: "https://mtls.example.com/token",
+                revocation_endpoint: "https://mtls.example.com/revo",
+            },
+        });
+
+        expect(metadata.mtls_endpoint_aliases).toEqual({
+            token_endpoint: "https://mtls.example.com/token",
+            revocation_endpoint: "https://mtls.example.com/revo",
+        })
+    });
+
     it("should throw when a known field has an invalid type", () => {
         expect(() => createFromUnknown({ issuer: 123 })).toThrowError(
             'The metadata field "issuer" has an invalid type',
@@ -79,6 +93,12 @@ describe("createMetadata", () => {
         );
         expect(() => createFromUnknown({ authorization_endpoint: 42 })).toThrowError(
             'The metadata field "authorization_endpoint" has an invalid type',
+        );
+        expect(() => createFromUnknown({ mtls_endpoint_aliases: ["https://mtls.example.com/token"] })).toThrowError(
+            'The metadata field "mtls_endpoint_aliases" has an invalid type',
+        );
+        expect(() => createFromUnknown({ mtls_endpoint_aliases: { token_endpoint: 1 } })).toThrowError(
+            'The metadata field "mtls_endpoint_aliases" has an invalid type',
         )
     });
 

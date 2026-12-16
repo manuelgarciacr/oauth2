@@ -12,6 +12,10 @@ import { ValueValidator, isArrayOf, isBoolean, isString, isUrlType } from "./_va
 /** Validates an array of strings */
 const stringArray = isArrayOf(isString);
 
+/** Validates an object whose values are strings */
+const isStringRecord = (value: unknown): value is Record<string, string> =>
+    isObject(value) && Object.values(value).every(isString);
+
 /** Runtime validators for discovery metadata fields */
 const metadataValidators = {
     acr_values_supported: stringArray,
@@ -47,7 +51,7 @@ const metadataValidators = {
     introspection_signing_alg_values_supported: stringArray,
     issuer: isString,
     jwks_uri: isUrlType,
-    mtls_endpoint_aliases: stringArray,
+    mtls_endpoint_aliases: isStringRecord,
     nfv_token_encryption_alg_values_supported: stringArray,
     nfv_token_encryption_enc_values_supported: stringArray,
     nfv_token_signing_alg_values_supported: stringArray,
