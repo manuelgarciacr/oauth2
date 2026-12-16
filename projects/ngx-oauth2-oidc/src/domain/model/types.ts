@@ -11,7 +11,6 @@ export type jsonType =
     | boolean
     | string
     | number
-    | bigint
     | null
     | jsonType[]
     | { [key: string]: jsonType };

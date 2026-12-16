@@ -7,14 +7,7 @@
 
 import { IOAuth2Metadata } from "../domain";
 import { isObject } from "../utils";
-import { ValueValidator, isArrayOf, isBoolean, isString, isUrlType } from "./_validators";
-
-/** Validates an array of strings */
-const stringArray = isArrayOf(isString);
-
-/** Validates an object whose values are strings */
-const isStringRecord = (value: unknown): value is Record<string, string> =>
-    isObject(value) && Object.values(value).every(isString);
+import { ValueValidator, isBoolean, isString, isStringRecord, isUrlType, stringArray } from "./_validators";
 
 /** Runtime validators for discovery metadata fields */
 const metadataValidators = {

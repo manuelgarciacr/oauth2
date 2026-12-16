@@ -7,19 +7,7 @@
 
 import { IOAuth2Parameters, IOAuth2CustomParameters } from "../domain";
 import { isObject } from "../utils";
-import { ValueValidator, isAny, isArrayOf, isNumber, isOneOf, isString, isUrlType } from "./_validators";
-
-const promptValues = ["login", "consent", "select_account"] as const;
-
-/** Checks whether a value is a valid prompt parameter */
-const isPrompt = (
-    value: unknown,
-): value is "none"[] | ("login" | "consent" | "select_account")[] =>
-    Array.isArray(value) &&
-    (
-        value.every(item => item === "none") ||
-        value.every(isOneOf(...promptValues))
-    );
+import { ValueValidator, isAny, isArrayOf, isClaims, isNumber, isOneOf, isPrompt, isString, isUrlType } from "./_validators";
 
 /** Runtime validators for OAuth2 parameters */
 const parameterValidators = {
@@ -35,7 +23,7 @@ const parameterValidators = {
     audience: isString,
     authorization_details: isString,
     claim_token: isAny,
-    claims: isObject,
+    claims: isClaims,
     claims_locales: isString,
     client_assertion: isString,
     client_assertion_type: isString,
