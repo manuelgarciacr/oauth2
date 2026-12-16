@@ -5,17 +5,12 @@
  * Tests for parsing OAuth2 parameters from string-based sources
  */
 
-import { IOAuth2Parameters, stringsObjectType } from "../domain";
+import { IOAuth2CustomParameters, stringsObjectType } from "../domain";
 import { parseParameters } from "./_parseParameters";
 
 /** Calls parseParameters with an invalid runtime source without type errors */
 const parseFromUnknown = (source: unknown) =>
     parseParameters(source as stringsObjectType);
-
-/** Returns only enumerable properties, excluding the filter method */
-const enumerableParameters = (
-    parameters: IOAuth2Parameters,
-): Record<string, unknown> => ({ ...parameters });
 
 describe("parseParameters", () => {
     it("should parse known string parameters", () => {
@@ -27,11 +22,11 @@ describe("parseParameters", () => {
             token_type_hint: "refresh_token",
         });
 
-        expect(parameters.access_token).toBe("access-token");
-        expect(parameters.client_id).toBe("client");
-        expect(parameters.redirect_uri).toBe("https://example.com/callback");
-        expect(parameters.code_challenge_method).toBe("S256");
-        expect(parameters.token_type_hint).toBe("refresh_token")
+        expect(parameters['access_token']).toBe("access-token");
+        expect(parameters['client_id']).toBe("client");
+        expect(parameters['redirect_uri']).toBe("https://example.com/callback");
+        expect(parameters['code_challenge_method']).toBe("S256");
+        expect(parameters['token_type_hint']).toBe("refresh_token")
     });
 
     it("should parse numeric parameters", () => {
@@ -40,8 +35,8 @@ describe("parseParameters", () => {
             max_age: "0",
         });
 
-        expect(parameters.expires_in).toBe(3600);
-        expect(parameters.max_age).toBe(0)
+        expect(parameters['expires_in']).toBe(3600);
+        expect(parameters['max_age']).toBe(0)
     });
 
     it("should parse space-delimited array parameters", () => {
@@ -51,16 +46,16 @@ describe("parseParameters", () => {
             prompt: "login consent",
         });
 
-        expect(parameters.scope).toEqual(["openid", "profile", "email"]);
-        expect(parameters.response_type).toEqual(["code", "id_token"]);
-        expect(parameters.prompt).toEqual(["login", "consent"])
+        expect(parameters['scope']).toEqual(["openid", "profile", "email"]);
+        expect(parameters['response_type']).toEqual(["code", "id_token"]);
+        expect(parameters['prompt']).toEqual(["login", "consent"])
     });
 
     it("should keep claims with valid JSON as a string", () => {
         const claims = JSON.stringify({ userinfo: { email: { essential: true } } })
         const parameters = parseParameters({ claims });
 
-        expect(parameters.claims).toBe(claims)
+        expect(parameters['claims']).toBe(claims)
     });
 
     it("should ignore empty string values", () => {
@@ -71,36 +66,33 @@ describe("parseParameters", () => {
             client_id: "client",
         });
 
-        expect(parameters.access_token).toBeUndefined();
-        expect(parameters.scope).toBeUndefined();
-        expect(parameters.expires_in).toBeUndefined();
-        expect(parameters.client_id).toBe("client")
+        expect(parameters['access_token']).toBeUndefined();
+        expect(parameters['scope']).toBeUndefined();
+        expect(parameters['expires_in']).toBeUndefined();
+        expect(parameters['client_id']).toBe("client")
     });
 
-    it("should reject unknown parameters", () => {
-        expect(() => parseParameters({
+    it("should keep unknown parameters as strings", () => {
+        const parameters = parseParameters({
             custom_param: "custom-value",
             client_id: "client",
-        })).toThrowError('The parameter "custom_param" does not exist')
+        });
+
+        expect((parameters as unknown as Record<string, unknown>)["custom_param"]).toBe("custom-value");
+        expect(parameters['client_id']).toBe("client")
     });
 
     it("should return an empty object for an empty source", () => {
-        expect(enumerableParameters(parseParameters())).toEqual({});
-        expect(enumerableParameters(parseParameters({}))).toEqual({})
+        expect(parseParameters()).toEqual({});
+        expect(parseParameters({})).toEqual({})
     });
 
-    it("should throw when a known parameter value is invalid", () => {
+    it("should throw when a numeric parameter value is invalid", () => {
         expect(() => parseParameters({ expires_in: "soon" })).toThrowError(
             'The parameter "expires_in" has an invalid type',
         );
         expect(() => parseParameters({ max_age: "1.2.3" })).toThrowError(
             'The parameter "max_age" has an invalid type',
-        );
-        expect(() => parseParameters({ code_challenge_method: "sha256" })).toThrowError(
-            'The parameter "code_challenge_method" has an invalid type',
-        );
-        expect(() => parseParameters({ prompt: "login none" })).toThrowError(
-            'The parameter "prompt" has an invalid type',
         )
     });
 
@@ -148,13 +140,13 @@ describe("parseParameters", () => {
         expect((error as Error).cause).toBe("oauth2 callback")
     });
 
-    it("should expose the filter method", () => {
+    it("should return a plain parsed object", () => {
         const parameters = parseParameters({
             client_id: "client",
             scope: "openid profile",
         });
 
-        expect(parameters.filter(["client_id", "scope"])).toEqual({
+        expect(parameters).toEqual({
             client_id: "client",
             scope: ["openid", "profile"],
         })

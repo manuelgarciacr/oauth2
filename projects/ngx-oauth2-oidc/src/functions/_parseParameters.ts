@@ -5,9 +5,8 @@
  * Parses OAuth2 parameters from string-based sources such as URL query strings
  */
 
-import { IOAuth2Parameters, stringsObjectType } from "../domain";
+import { IOAuth2CustomParameters, stringsObjectType } from "../domain";
 import { isObject } from "../utils";
-import { createParameters } from "./_createParameters";
 
 const numberParameters = new Set(["expires_in", "max_age"]);
 const arrayParameters = new Set(["prompt", "response_type", "scope"]);
@@ -61,17 +60,18 @@ const parseParameterValue = (
 }
 
 /**
- * Creates a validated OAuth2 parameters object from a string-based source object.
- * Empty string values are ignored.
+ * Parses an OAuth2 parameters object from a string-based source object.
+ * Empty string values are ignored. Known numeric and array parameters are
+ * converted to their typed values; other values are kept as strings.
  * @param source Source object with string values
  * @param functionName Caller name used in the error cause
- * @returns New OAuth2 parameters object
- * @throws If the source is not an object, a parameter does not exist, or a value has an invalid type
+ * @returns Parsed OAuth2 parameters object
+ * @throws If the source is not an object or a numeric parameter has an invalid value
  */
 export const parseParameters = (
     source: stringsObjectType = {},
     functionName = "parseParameters",
-): IOAuth2Parameters => {
+): IOAuth2CustomParameters => {
     if (!isObject(source))
         throw new Error("The OAuth2 parameters source must be an object", {
             cause: `oauth2 ${functionName}`,
@@ -87,5 +87,5 @@ export const parseParameters = (
         parameters[key] = parseParameterValue(key, value, functionName)
     }
 
-    return createParameters(parameters as any, functionName)
+    return parameters as IOAuth2CustomParameters
 }

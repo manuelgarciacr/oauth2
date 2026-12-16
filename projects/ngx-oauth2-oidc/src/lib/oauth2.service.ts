@@ -7,7 +7,7 @@
  */
 
 import { Inject, Injectable, InjectionToken, inject } from "@angular/core";
-import { IOAuth2Config, IOAuth2CustomParameters } from "../domain";
+import { IOAuth2Config, IOAuth2CustomParameters, IOAuth2Metadata, IOAuth2Parameters } from "../domain";
 //import { createParameters, discovery, oauth2ConfigFactory } from "../functions";
 import { createMetadata, createParameters, oauth2ConfigFactory } from "../functions";
 import { HttpClient } from "@angular/common/http";
@@ -56,30 +56,16 @@ export class Oauth2Service {
      * Incoming values are validated with `createParameters`. A parameter set to
      * `null` or `undefined` is removed from the current configuration.
      * @param parameters Parameters to merge into the configuration
+     * @returns Merged and validated OAuth2 parameters
      */
-    private setParameters(parameters: IOAuth2CustomParameters): void {
-        const merged = {
-            ...((this._config.parameters ?? {}) as unknown as Record<string, unknown>),
-        };
-
-        // Validate names and types before mutating the current configuration.
-        const validated = createParameters(parameters, "setParameters")
-
-        for (const [key, value] of Object.entries(parameters)) {
-            if (value === undefined || value === null)
-                delete merged[key]
-        }
-
-        for (const [key, value] of Object.entries(
-            validated as unknown as Record<string, unknown>,
-        )) {
-            merged[key] = value
-        }
-
-        this._config.parameters = createParameters(
-            merged as unknown as IOAuth2CustomParameters,
+    private setParameters(parameters: IOAuth2CustomParameters): IOAuth2Parameters {
+        return (this._config.parameters = createParameters(
+            {
+                ...((this._config.parameters ?? {}) as unknown as Record<string, unknown>),
+                ...(parameters as unknown as Record<string, unknown>),
+            } as unknown as IOAuth2CustomParameters,
             "setParameters",
-        )
+        ))
     }
 
     /**
@@ -87,27 +73,16 @@ export class Oauth2Service {
      * Incoming fields are validated with `createMetadata`. A field set to
      * `null` or `undefined` is removed from the current configuration.
      * @param metadata Metadata fields to merge into the configuration
+     * @returns Merged and validated OAuth2 metadata
      */
-    private setMetadata(metadata: Record<string, unknown>): void {
-        const merged = {
-            ...((this._config.metadata ?? {}) as unknown as Record<string, unknown>),
-        };
-
-        // Validate incoming fields before mutating the current configuration.
-        const validated = createMetadata(metadata, "setMetadata")
-
-        for (const [key, value] of Object.entries(metadata)) {
-            if (value === undefined || value === null)
-                delete merged[key]
-        }
-
-        for (const [key, value] of Object.entries(
-            validated as unknown as Record<string, unknown>,
-        )) {
-            merged[key] = value
-        }
-
-        this._config.metadata = merged as IOAuth2Config["metadata"]
+    private setMetadata(metadata: Record<string, unknown>): IOAuth2Metadata {
+        return (this._config.metadata = createMetadata(
+            {
+                ...((this._config.metadata ?? {}) as unknown as Record<string, unknown>),
+                ...metadata,
+            },
+            "setMetadata",
+        ))
     }
 
     /**
