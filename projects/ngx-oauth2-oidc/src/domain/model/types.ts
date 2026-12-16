@@ -6,19 +6,19 @@
  */
 
 export type authorizationGrantType = "code" | "implicit" | "hybrid" | "free";
-export type parameterType = boolean | string | number | bigint | string[] | null;
 
-type jsonObjectType =
+export type jsonType =
     | boolean
     | string
     | number
     | bigint
-    | object
     | null
-    | jsonObjectType[]
-    | { [key: string]: jsonObjectType };
+    | jsonType[]
+    | { [key: string]: jsonType };
 
-export type payloadType = jsonObjectType | Blob;
+export type parameterType = boolean | string | number | bigint | string[] | null | { [key: string]: jsonType };
+
+export type payloadType = jsonType | Blob;
 
 export type stringsObjectType = Record<string, string>;
 export type urlType = string

@@ -39,6 +39,37 @@ const parseArrayParameter = (value: string): string[] =>
     value.split(/\s+/).filter(part => part.length > 0)
 
 /**
+ * Parses a JSON object parameter value.
+ * @param key Parameter name
+ * @param value Raw JSON string value
+ * @param functionName Caller name used in the error cause
+ * @returns Parsed JSON object
+ * @throws If the value is not a JSON object
+ */
+const parseJsonObjectParameter = (
+    key: string,
+    value: string,
+    functionName: string,
+): Record<string, unknown> => {
+    let parsed: unknown;
+
+    try {
+        parsed = JSON.parse(value)
+    } catch {
+        throw new Error(`The parameter "${key}" has an invalid type`, {
+            cause: `oauth2 ${functionName}`,
+        })
+    }
+
+    if (!isObject(parsed))
+        throw new Error(`The parameter "${key}" has an invalid type`, {
+            cause: `oauth2 ${functionName}`,
+        });
+
+    return parsed
+}
+
+/**
  * Parses an OAuth2 parameter value from its string representation.
  * @param key Parameter name
  * @param value Raw string value
@@ -56,17 +87,20 @@ const parseParameterValue = (
     if (arrayParameters.has(key))
         return parseArrayParameter(value)
 
+    if (key === "claims")
+        return parseJsonObjectParameter(key, value, functionName)
+
     return value
 }
 
 /**
  * Parses an OAuth2 parameters object from a string-based source object.
- * Empty string values are ignored. Known numeric and array parameters are
- * converted to their typed values; other values are kept as strings.
+ * Empty string values are ignored. Known numeric, array and JSON object
+ * parameters are converted to their typed values; other values are kept as strings.
  * @param source Source object with string values
  * @param functionName Caller name used in the error cause
  * @returns Parsed OAuth2 parameters object
- * @throws If the source is not an object or a numeric parameter has an invalid value
+ * @throws If the source is not an object or a parameter has an invalid value
  */
 export const parseParameters = (
     source: stringsObjectType = {},

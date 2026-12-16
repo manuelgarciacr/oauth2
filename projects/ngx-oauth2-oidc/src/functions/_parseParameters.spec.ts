@@ -14,7 +14,7 @@ const parseFromUnknown = (source: unknown) =>
 
 describe("parseParameters", () => {
     it("should parse known string parameters", () => {
-        const parameters = parseParameters({
+        const parameters: Record<string, unknown> = parseParameters({
             access_token: "access-token",
             client_id: "client",
             redirect_uri: "https://example.com/callback",
@@ -30,7 +30,7 @@ describe("parseParameters", () => {
     });
 
     it("should parse numeric parameters", () => {
-        const parameters = parseParameters({
+        const parameters: Record<string, unknown> = parseParameters({
             expires_in: "3600",
             max_age: "0",
         });
@@ -40,7 +40,7 @@ describe("parseParameters", () => {
     });
 
     it("should parse space-delimited array parameters", () => {
-        const parameters = parseParameters({
+        const parameters: Record<string, unknown> = parseParameters({
             scope: "openid profile email",
             response_type: "code id_token",
             prompt: "login consent",
@@ -51,15 +51,36 @@ describe("parseParameters", () => {
         expect(parameters['prompt']).toEqual(["login", "consent"])
     });
 
-    it("should keep claims with valid JSON as a string", () => {
-        const claims = JSON.stringify({ userinfo: { email: { essential: true } } })
-        const parameters = parseParameters({ claims });
+    it("should parse claims as a JSON object", () => {
+        const claims = { userinfo: { email: { essential: true } } }
+        const parameters: Record<string, unknown> = parseParameters({ claims: JSON.stringify(claims) });
 
-        expect(parameters['claims']).toBe(claims)
+        expect(parameters['claims']).toEqual(claims)
+    });
+
+    it("should throw when claims is not a valid JSON object", () => {
+        expect(() => parseParameters({ claims: "not json" })).toThrowError(
+            'The parameter "claims" has an invalid type',
+        );
+        expect(() => parseParameters({ claims: "{" })).toThrowError(
+            'The parameter "claims" has an invalid type',
+        );
+        expect(() => parseParameters({ claims: "[]" })).toThrowError(
+            'The parameter "claims" has an invalid type',
+        );
+        expect(() => parseParameters({ claims: '"x"' })).toThrowError(
+            'The parameter "claims" has an invalid type',
+        );
+        expect(() => parseParameters({ claims: "1" })).toThrowError(
+            'The parameter "claims" has an invalid type',
+        );
+        expect(() => parseParameters({ claims: "null" })).toThrowError(
+            'The parameter "claims" has an invalid type',
+        )
     });
 
     it("should ignore empty string values", () => {
-        const parameters = parseParameters({
+        const parameters: Record<string, unknown> = parseParameters({
             access_token: "",
             scope: "",
             expires_in: "",
@@ -73,7 +94,7 @@ describe("parseParameters", () => {
     });
 
     it("should keep unknown parameters as strings", () => {
-        const parameters = parseParameters({
+        const parameters: Record<string, unknown> = parseParameters({
             custom_param: "custom-value",
             client_id: "client",
         });
@@ -141,7 +162,7 @@ describe("parseParameters", () => {
     });
 
     it("should return a plain parsed object", () => {
-        const parameters = parseParameters({
+        const parameters: Record<string, unknown> = parseParameters({
             client_id: "client",
             scope: "openid profile",
         });

@@ -8,7 +8,7 @@
  * values overwrite standard ones).
  */
 
-import { urlType, IOAuth2CustomParameters } from "..";
+import { jsonType, urlType, IOAuth2CustomParameters } from "..";
 
 export interface IOAuth2Parameters {
     access_token?: string, // authorization response, token response	IETF	[RFC6749]
@@ -23,7 +23,7 @@ export interface IOAuth2Parameters {
     audience?: string, // token request	IESG	[RFC8693, Section 2.1]
     authorization_details?: string, // authorization request, token request, token response	IETF	[RFC9396]
     claim_token?: unknown, // client request, token endpoint	[Kantara_UMA_WG]	[UMA 2.0 Grant for OAuth 2.0, Section 3.3.1]
-    claims?: string, // authorization request	[OpenID_Foundation_Artifact_Binding_Working_Group]	[OpenID Connect Core 1.0 incorporating errata set 1]. Serialized json
+    claims?: Record<string, jsonType>, // authorization request	[OpenID_Foundation_Artifact_Binding_Working_Group]	[OpenID Connect Core 1.0 incorporating errata set 1]
     claims_locales?: string, // authorization request	[OpenID_Foundation_Artifact_Binding_Working_Group]	[OpenID Connect Core 1.0 incorporating errata set 1]
     client_assertion?: string, // token request	IESG	[RFC7521]
     client_assertion_type?: string, // token request	IESG	[RFC7521]

@@ -7,7 +7,7 @@
 
 import { IOAuth2Parameters, IOAuth2CustomParameters } from "../domain";
 import { isObject } from "../utils";
-import { ValueValidator, isAny, isArrayOf, isJsonString, isNumber, isOneOf, isString, isUrlType } from "./_validators";
+import { ValueValidator, isAny, isArrayOf, isNumber, isOneOf, isString, isUrlType } from "./_validators";
 
 const promptValues = ["login", "consent", "select_account"] as const;
 
@@ -35,7 +35,7 @@ const parameterValidators = {
     audience: isString,
     authorization_details: isString,
     claim_token: isAny,
-    claims: isJsonString,
+    claims: isObject,
     claims_locales: isString,
     client_assertion: isString,
     client_assertion_type: isString,
