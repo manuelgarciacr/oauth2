@@ -231,7 +231,7 @@ describe("Oauth2Service", () => {
             'WARNING: Unexpected metadata field "unknown_field".'
         );
         expect(errorSpy.calls.mostRecent().args[1]).toEqual({
-            cause: "oauth2 setMetadata",
+            cause: "oauth2 createMetadata setMetadata",
         });
         expect((configOf(service).metadata as Record<string, unknown>)["unknown_field"]).toBe("value");
         expect(configOf(service).metadata?.issuer).toBe("https://issuer.example.com")

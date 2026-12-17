@@ -114,7 +114,7 @@ describe("oauth2ConfigFactory", () => {
         }
 
         expect((error as Error).message).toBe('The parameter "unknown" does not exist');
-        expect((error as Error).cause).toBe("oauth2 createParameters")
+        expect((error as Error).cause).toBe("oauth2 createParameters oauth2ConfigFactory")
     })
 
     it("should warn about unknown metadata fields but keep them", () => {
@@ -129,7 +129,7 @@ describe("oauth2ConfigFactory", () => {
             'WARNING: Unexpected metadata field "unknown_field".'
         );
         expect(errorSpy.calls.mostRecent().args[1]).toEqual({
-            cause: "oauth2 oauth2ConfigFactory",
+            cause: "oauth2 createMetadata oauth2ConfigFactory",
         });
         expect((cfg.metadata as any).unknown_field).toBe("value")
     })

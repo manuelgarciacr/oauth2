@@ -158,7 +158,7 @@ describe("parseParameters", () => {
             error = caught
         }
 
-        expect((error as Error).cause).toBe("oauth2 callback")
+        expect((error as Error).cause).toBe("oauth2 parseParameters callback")
     });
 
     it("should return a plain parsed object", () => {

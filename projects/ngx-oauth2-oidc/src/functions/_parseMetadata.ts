@@ -67,21 +67,22 @@ const arrayMetadata = new Set([
  * Parses a boolean metadata value.
  * @param key Metadata field name
  * @param value Raw string value
- * @param functionName Caller name used in the error cause
+ * @param cause Error cause
  * @returns Parsed boolean
  * @throws If the value is not "true" or "false"
  */
-const parseBooleanMetadata = (key: string, value: string, functionName: string): boolean => {
+const parseBooleanMetadata = (
+    key: string,
+    value: string,
+    cause: string
+): boolean => {
     const normalized = value.toLowerCase();
 
-    if (normalized === "true")
-        return true
-
-    if (normalized === "false")
-        return false
+    if (normalized === "true") return true;
+    if (normalized === "false") return false;
 
     throw new Error(`The metadata field "${key}" has an invalid type`, {
-        cause: `oauth2 ${functionName}`,
+        cause,
     })
 }
 
@@ -97,14 +98,14 @@ const parseArrayMetadata = (value: string): string[] =>
  * Parses the mtls_endpoint_aliases metadata value.
  * @param key Metadata field name
  * @param value Raw JSON string value
- * @param functionName Caller name used in the error cause
+ * @param cause Error cause
  * @returns Parsed endpoint aliases object
  * @throws If the value is not a JSON object with string values
  */
 const parseMtlsEndpointAliases = (
     key: string,
     value: string,
-    functionName: string,
+    cause: string,
 ): Record<string, string> => {
     let parsed: unknown;
 
@@ -112,13 +113,13 @@ const parseMtlsEndpointAliases = (
         parsed = JSON.parse(value)
     } catch {
         throw new Error(`The metadata field "${key}" has an invalid type`, {
-            cause: `oauth2 ${functionName}`,
+            cause,
         })
     }
 
     if (!isObject(parsed) || Object.values(parsed).some(item => typeof item !== "string"))
         throw new Error(`The metadata field "${key}" has an invalid type`, {
-            cause: `oauth2 ${functionName}`,
+            cause,
         });
 
     return parsed as Record<string, string>
@@ -128,22 +129,22 @@ const parseMtlsEndpointAliases = (
  * Parses an OAuth2/OIDC metadata value from its string representation.
  * @param key Metadata field name
  * @param value Raw string value
- * @param functionName Caller name used in the error cause
+ * @param cause Error cause
  * @returns Parsed metadata value
  */
 const parseMetadataValue = (
     key: string,
     value: string,
-    functionName: string,
+    cause: string,
 ): unknown => {
     if (booleanMetadata.has(key))
-        return parseBooleanMetadata(key, value, functionName)
+        return parseBooleanMetadata(key, value, cause)
 
     if (arrayMetadata.has(key))
         return parseArrayMetadata(value)
 
     if (key === "mtls_endpoint_aliases")
-        return parseMtlsEndpointAliases(key, value, functionName)
+        return parseMtlsEndpointAliases(key, value, cause)
 
     return value
 }
@@ -159,21 +160,22 @@ const parseMetadataValue = (
  */
 export const parseMetadata = (
     source: stringsObjectType = {},
-    functionName = "parseMetadata",
+    functionName = "",
 ): Record<string, unknown> => {
+    const cause = `oauth2 parseMetadata ${functionName}`.trim();
+
     if (!isObject(source))
         throw new Error("The OAuth2 metadata source must be an object", {
-            cause: `oauth2 ${functionName}`,
+            cause,
         });
 
     const metadata: Record<string, unknown> = {}
 
     for (const [key, value] of Object.entries(source)) {
         // Ignore optional metadata fields without value
-        if (value === "")
-            continue;
+        if (value === "") continue;
 
-        metadata[key] = parseMetadataValue(key, value, functionName)
+        metadata[key] = parseMetadataValue(key, value, cause)
     }
 
     return metadata

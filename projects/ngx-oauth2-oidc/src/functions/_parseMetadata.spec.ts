@@ -163,6 +163,6 @@ describe("parseMetadata", () => {
             error = caught
         }
 
-        expect((error as Error).cause).toBe("oauth2 discovery")
+        expect((error as Error).cause).toBe("oauth2 parseMetadata discovery")
     })
 });

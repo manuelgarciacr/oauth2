@@ -94,34 +94,34 @@ const isMetadataField = (key: string): key is keyof IOAuth2Metadata =>
  */
 export const createMetadata = (
     source: Record<string, unknown> = {},
-    functionName = "createMetadata",
+    functionName = "",
 ): IOAuth2Metadata => {
+    const cause = `oauth2 createMetadata ${functionName}`.trim();
+
     if (!isObject(source))
         throw new Error("The OAuth2 metadata source must be an object", {
-            cause: `oauth2 createMetadata ${functionName}`,
+            cause,
         });
 
     const metadata: Record<string, unknown> = {}
 
     for (const [key, value] of Object.entries(source)) {
         // Ignore optional fields without value
-        if (value === undefined || value === null)
-            continue;
+        if (value === undefined || value === null) continue;
 
         // Keep unknown metadata fields and warn about them
         if (!isMetadataField(key)) {
             console.error(`WARNING: Unexpected metadata field "${key}".`, {
-                cause: `oauth2 createMetadata ${functionName}`,
+                cause,
             });
-            metadata[key] = value
-
+            metadata[key] = value;
             continue
         }
 
         // Reject known fields that do not match the expected type
         if (!metadataValidators[key](value))
             throw new Error(`The metadata field "${key}" has an invalid type`, {
-                cause: `oauth2 createMetadata ${functionName}`,
+                cause,
             });
 
         metadata[key] = value

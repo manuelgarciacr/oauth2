@@ -15,16 +15,20 @@ const arrayParameters = new Set(["prompt", "response_type", "scope"]);
  * Parses a numeric parameter value.
  * @param key Parameter name
  * @param value Raw string value
- * @param functionName Caller name used in the error cause
+ * @param cause Error cause
  * @returns Parsed number
  * @throws If the value is not a finite number
  */
-const parseNumberParameter = (key: string, value: string, functionName: string): number => {
+const parseNumberParameter = (
+    key: string,
+    value: string,
+    cause: string
+): number => {
     const parsed = Number(value);
 
     if (!Number.isFinite(parsed))
         throw new Error(`The parameter "${key}" has an invalid type`, {
-            cause: `oauth2 ${functionName}`,
+            cause,
         });
 
     return parsed
@@ -42,14 +46,14 @@ const parseArrayParameter = (value: string): string[] =>
  * Parses a JSON object parameter value.
  * @param key Parameter name
  * @param value Raw JSON string value
- * @param functionName Caller name used in the error cause
+ * @param cause Error cause
  * @returns Parsed JSON object
  * @throws If the value is not a JSON object
  */
 const parseJsonObjectParameter = (
     key: string,
     value: string,
-    functionName: string,
+    cause: string,
 ): Record<string, unknown> => {
     let parsed: unknown;
 
@@ -57,13 +61,13 @@ const parseJsonObjectParameter = (
         parsed = JSON.parse(value)
     } catch {
         throw new Error(`The parameter "${key}" has an invalid type`, {
-            cause: `oauth2 ${functionName}`,
+            cause,
         })
     }
 
     if (!isObject(parsed))
         throw new Error(`The parameter "${key}" has an invalid type`, {
-            cause: `oauth2 ${functionName}`,
+            cause,
         });
 
     return parsed
@@ -73,22 +77,22 @@ const parseJsonObjectParameter = (
  * Parses an OAuth2 parameter value from its string representation.
  * @param key Parameter name
  * @param value Raw string value
- * @param functionName Caller name used in the error cause
+ * @param cause Error cause
  * @returns Parsed parameter value
  */
 const parseParameterValue = (
     key: string,
     value: string,
-    functionName: string,
+    cause: string,
 ): unknown => {
     if (numberParameters.has(key))
-        return parseNumberParameter(key, value, functionName)
+        return parseNumberParameter(key, value, cause)
 
     if (arrayParameters.has(key))
         return parseArrayParameter(value)
 
     if (key === "claims")
-        return parseJsonObjectParameter(key, value, functionName)
+        return parseJsonObjectParameter(key, value, cause)
 
     return value
 }
@@ -104,21 +108,22 @@ const parseParameterValue = (
  */
 export const parseParameters = (
     source: stringsObjectType = {},
-    functionName = "parseParameters",
+    functionName = "",
 ): IOAuth2CustomParameters => {
+    const cause = `oauth2 parseParameters ${functionName}`.trim();
+
     if (!isObject(source))
         throw new Error("The OAuth2 parameters source must be an object", {
-            cause: `oauth2 ${functionName}`,
+            cause,
         });
 
     const parameters: Record<string, unknown> = {}
 
     for (const [key, value] of Object.entries(source)) {
         // Ignore optional parameters without value
-        if (value === "")
-            continue;
+        if (value === "") continue;
 
-        parameters[key] = parseParameterValue(key, value, functionName)
+        parameters[key] = parseParameterValue(key, value, cause)
     }
 
     return parameters as IOAuth2CustomParameters
