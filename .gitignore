@@ -43,3 +43,7 @@ Thumbs.db
 
 # sandbox projects
 projects/sandbox*
+
+# opencode
+AGENTS.md
+.opencode/
