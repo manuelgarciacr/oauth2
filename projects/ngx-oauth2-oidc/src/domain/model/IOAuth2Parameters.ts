@@ -130,6 +130,12 @@ export const authorizationParameters = [
     'vtr'
 ] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];
 
+/** Standard parameter names for the discovery endpoint (OpenID Connect Discovery 1.0
+ * based on RFC 6749 (OAuth 2.0), RFC 7033 (WebFinger), RFC 5785 (well-known URIs) y
+ * RFC 8259 (JSON).) */
+export const discoveryParameters = [
+] as const satisfies readonly (keyof Omit<IOAuth2Parameters, "filter">)[];
+
 /** Standard parameter names for the revocation endpoint (RFC 7009) */
 export const revocationParameters = [
     'token', 'token_type_hint'
