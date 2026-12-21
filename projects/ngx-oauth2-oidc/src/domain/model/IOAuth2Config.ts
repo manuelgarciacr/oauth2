@@ -14,17 +14,17 @@ export interface IOAuth2Config extends IOAuth2Methods {
      * Client configuration options (e.g. `client_id`, `client_secret`,
      * `redirect_uri`). These are the base values used by all methods.
      */
-    options?: IOAuth2Options,
+    options: IOAuth2Options,
 
     /**
      * OP metadata from the discovery document.
      */
-    metadata?: IOAuth2Metadata,
+    metadata: IOAuth2Metadata,
 
     /**
      * Standard OAuth2 parameters.
      */
-    parameters?: IOAuth2Parameters,
+    parameters: IOAuth2Parameters,
 }
 
 export const configSections = [

@@ -8,11 +8,11 @@
 import { provideHttpClient } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
-import { IOAuth2Config, IOAuth2CustomParameters } from "../domain";
+import { IOAuth2Config, IOAuth2ConfigInput, IOAuth2CustomParameters } from "../domain";
 import { OAUTH2_CONFIG_TOKEN, Oauth2Service } from "./oauth2.service";
 
 describe("Oauth2Service", () => {
-    const createService = (config: IOAuth2Config = {}): Oauth2Service => {
+    const createService = (config: IOAuth2ConfigInput = {}): Oauth2Service => {
         TestBed.configureTestingModule({
             providers: [
                 provideHttpClient(),

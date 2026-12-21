@@ -25,6 +25,7 @@ describe("provideOAuth2", () => {
         const config = {
             options: {},
             metadata: {},
+            parameters: {},
         }
 
         TestBed.configureTestingModule({

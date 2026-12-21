@@ -8,7 +8,7 @@
  */
 
 import { EnvironmentProviders, makeEnvironmentProviders } from "@angular/core";
-import { IOAuth2Config } from "../domain";
+import { IOAuth2ConfigInput } from "../domain";
 import { OAUTH2_CONFIG_TOKEN, Oauth2Service } from "./oauth2.service";
 
 /**
@@ -18,7 +18,7 @@ import { OAUTH2_CONFIG_TOKEN, Oauth2Service } from "./oauth2.service";
  * @returns Environment providers for the OAuth2 service
  */
 export const provideOAuth2 = (
-    config: IOAuth2Config = {},
+    config: IOAuth2ConfigInput = {},
 ): EnvironmentProviders =>
     makeEnvironmentProviders([
         Oauth2Service,

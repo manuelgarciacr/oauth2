@@ -6,6 +6,7 @@
  */
 
 export { type IOAuth2Config, configSections } from "./model/IOAuth2Config";
+export type { IOAuth2ConfigInput, IOAuth2ParametersData } from "./model/IOAuth2ConfigInput";
 export type { IOAuth2CustomParameters } from "./model/IOAuth2CustomParameters";
 export { type IOAuth2Metadata, metadataFields } from "./model/IOAuth2Metadata";
 export type { IOAuth2Methods } from "./model/IOAuth2Methods";

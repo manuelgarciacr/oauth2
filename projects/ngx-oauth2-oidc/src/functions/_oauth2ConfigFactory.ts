@@ -7,7 +7,7 @@
  * parameters and metadata.
  */
 
-import { IOAuth2Config, IOAuth2CustomParameters, configSections, configurationOptions } from "../domain";
+import { IOAuth2Config, IOAuth2ConfigInput, IOAuth2CustomParameters, configSections, configurationOptions } from "../domain";
 import { isObject, toLowerCaseProperties } from "../utils";
 import { createMetadata, createParameters } from ".";
 
@@ -18,7 +18,7 @@ const cause = "oauth2 oauth2ConfigFactory";
  * @param ioauth2Config The initial external configuration object
  * @returns Configuration object with normalized sections
  */
-const normalizeSections = (ioauth2Config: IOAuth2Config): IOAuth2Config => {
+const normalizeSections = (ioauth2Config: IOAuth2ConfigInput): IOAuth2Config => {
     const cfg = <IOAuth2Config>{}
     const source = toLowerCaseProperties(ioauth2Config);
 
@@ -38,7 +38,7 @@ const normalizeSections = (ioauth2Config: IOAuth2Config): IOAuth2Config => {
                 { cause }
             );
 
-        (cfg as Record<string, unknown>)[key] = toLowerCaseProperties(value)
+        (cfg as unknown as Record<string, unknown>)[key] = toLowerCaseProperties(value)
     }
 
     return cfg
@@ -96,7 +96,7 @@ const normalizeMetadata = (metadata: IOAuth2Config["metadata"]): IOAuth2Config["
  * @returns The internal configuration object
  */
 export const oauth2ConfigFactory = (
-    ioauth2Config: IOAuth2Config | null = {},
+    ioauth2Config: IOAuth2ConfigInput | null = {},
 ): IOAuth2Config => {
     const cfg = normalizeSections(ioauth2Config ?? {});
 

@@ -7,12 +7,12 @@
  */
 
 import { Inject, Injectable, InjectionToken, inject } from "@angular/core";
-import { IOAuth2Config, IOAuth2CustomParameters, IOAuth2Metadata, IOAuth2Parameters } from "../domain";
+import { IOAuth2Config, IOAuth2ConfigInput, IOAuth2CustomParameters, IOAuth2Metadata, IOAuth2Parameters } from "../domain";
 //import { createParameters, discovery, oauth2ConfigFactory } from "../functions";
 import { createMetadata, createParameters, oauth2ConfigFactory } from "../functions";
 import { HttpClient } from "@angular/common/http";
 
-export const OAUTH2_CONFIG_TOKEN = new InjectionToken<IOAuth2Config>(
+export const OAUTH2_CONFIG_TOKEN = new InjectionToken<IOAuth2ConfigInput>(
     "OAuth2 Config",
 );
 
@@ -20,11 +20,11 @@ export const OAUTH2_CONFIG_TOKEN = new InjectionToken<IOAuth2Config>(
     providedIn: "root",
 })
 export class Oauth2Service {
-    private _config: IOAuth2Config = {}
+    private _config!: IOAuth2Config;
     private readonly httpClient = inject(HttpClient);
 
     constructor(
-        @Inject(OAUTH2_CONFIG_TOKEN) config: IOAuth2Config = {},
+        @Inject(OAUTH2_CONFIG_TOKEN) config: IOAuth2ConfigInput = {},
     ) {
         this.config = config
     }
@@ -39,7 +39,7 @@ export class Oauth2Service {
     /**
      * Replaces the current configuration with a normalized copy.
      */
-    private set config(config: IOAuth2Config) {
+    private set config(config: IOAuth2ConfigInput) {
         this._config = oauth2ConfigFactory(config)
     }
 
@@ -47,7 +47,7 @@ export class Oauth2Service {
      * Replaces the current configuration with a normalized copy.
      * @param config External configuration object
      */
-    setConfig(config: IOAuth2Config = {}): void {
+    setConfig(config: IOAuth2ConfigInput = {}): void {
         this.config = config
     }
 
