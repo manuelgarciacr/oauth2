@@ -6,6 +6,8 @@
  */
 
 import { TestBed } from "@angular/core/testing";
+import { provideHttpClient } from "@angular/common/http";
+import { provideHttpClientTesting } from "@angular/common/http/testing";
 import {
     OAUTH2_CONFIG_TOKEN,
     Oauth2Service,
@@ -13,10 +15,17 @@ import {
 } from "ngx-oauth2-oidc";
 
 describe("provideOAuth2", () => {
-    it("should provide Oauth2Service", () => {
+    const configure = (config?: Parameters<typeof provideOAuth2>[0]): TestBed =>
         TestBed.configureTestingModule({
-            providers: [provideOAuth2()],
+            providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                provideOAuth2(config),
+            ],
         });
+
+    it("should provide Oauth2Service", () => {
+        configure()
 
         expect(TestBed.inject(Oauth2Service)).toBeTruthy()
     });
@@ -28,25 +37,19 @@ describe("provideOAuth2", () => {
             parameters: {},
         }
 
-        TestBed.configureTestingModule({
-            providers: [provideOAuth2(config)],
-        });
+        configure(config)
 
         expect(TestBed.inject(OAUTH2_CONFIG_TOKEN)).toEqual(config)
     });
 
     it("should provide OAUTH2_CONFIG_TOKEN as an empty object when no config is passed", () => {
-        TestBed.configureTestingModule({
-            providers: [provideOAuth2()],
-        });
+        configure()
 
         expect(TestBed.inject(OAUTH2_CONFIG_TOKEN)).toEqual({})
     });
 
     it("should use an empty object as default when undefined is passed", () => {
-        TestBed.configureTestingModule({
-            providers: [provideOAuth2(undefined)],
-        });
+        configure()
 
         expect(TestBed.inject(OAUTH2_CONFIG_TOKEN)).toEqual({})
     })
