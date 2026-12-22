@@ -8,11 +8,8 @@
 import { TestBed } from "@angular/core/testing";
 import { provideHttpClient } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
-import {
-    OAUTH2_CONFIG_TOKEN,
-    Oauth2Service,
-    provideOAuth2,
-} from "ngx-oauth2-oidc";
+import { OAUTH2_CONFIG_TOKEN, Oauth2Service } from "./oauth2.service";
+import { provideOAuth2 } from "./provide-oauth2";
 
 describe("provideOAuth2", () => {
     const configure = (config?: Parameters<typeof provideOAuth2>[0]): TestBed =>

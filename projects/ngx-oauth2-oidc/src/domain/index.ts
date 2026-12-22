@@ -14,9 +14,11 @@ export { type IOAuth2Options, configurationOptions } from "./model/IOAuth2Option
 export {
   type IOAuth2Parameters,
   authorizationParameters,
+  discoveryParameters,
   revocationParameters,
   tokenParameters,
   verifyTokenParameters,
 } from "./model/IOAuth2Parameters";
+export type { setMetadataType, setParametersType } from "./model/callbacks";
 export type { authorizationGrantType, jsonType, parameterType, payloadType, stringsObjectType, urlType, valueValidatorType } from "./model/types"
 

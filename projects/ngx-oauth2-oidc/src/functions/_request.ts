@@ -5,7 +5,7 @@
  * Requests to OAuth2 endpoints through navigation or the Angular HttpClient
  */
 
-import { HttpClient, HttpHeaders, HttpParams, HttpRequest } from "@angular/common/http";
+import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { Observable, lastValueFrom, map } from "rxjs";
 import {
     IOAuth2CustomParameters,
@@ -14,18 +14,8 @@ import {
     IOAuth2Options,
     IOAuth2Parameters,
     payloadType,
-    stringsObjectType,
 } from "../domain";
-import { parseMetadata, parseParameters, stringifyParameters } from ".";
-
-/** Supported request methods; "HREF" navigates instead of calling HttpClient */
-type requestMethodType = "HREF" | "GET" | "POST";
-
-/** Callback that validates and merges OAuth2 parameters into the configuration */
-type setParametersType = (parameters: IOAuth2CustomParameters) => IOAuth2Parameters;
-
-/** Callback that validates and merges discovery metadata into the configuration */
-type setMetadataType = (metadata: Record<string, unknown>) => IOAuth2Metadata;
+import { stringifyParameters } from ".";
 
 /**
  * Builds the headers for an OAuth2 request.
@@ -42,7 +32,7 @@ const buildHeaders = (
     const headersInit: Record<string, string> = {
         Accept: "application/json",
         "Content-Type": configOptions.content_type ?? "application/x-www-form-urlencoded",
-    };
+    }
 
     if (useBearerHeader) headersInit["Authorization"] = `Bearer ${parameters["token"]}`;
 
@@ -62,7 +52,7 @@ const withoutToken = (
     if (!useBearerHeader) return parameters
 
     const requestParameters = { ...parameters }
-    delete requestParameters["token"]
+    delete requestParameters["token"];
 
     return requestParameters
 }
@@ -82,7 +72,7 @@ const buildParams = (
 
 /** Default navigation callback: assigns the URL to location.href */
 const navigateTo = (url: string): void => {
-    location.href = url;
+    location.href = url
 }
 
 /**
@@ -100,32 +90,16 @@ const redirect = (
     // TODO: Implement save status
     // _save_state(config, {})
 
-    const req = new HttpRequest<string>("GET", url, null, { params });
-    navigate(req.urlWithParams);
+    const query = params.toString();
+    const targetUrl = query ? `${url}?${query}` : url;
+    navigate(targetUrl)
 }
 
-/**
- * Parses an HTTP response into validated parameters or metadata.
- * @param response Raw HTTP response
- * @param areParameters Whether the response contains parameters instead of metadata
- * @param setParameters Merges validated parameters into the configuration
- * @param setMetadata Merges validated metadata into the configuration
- * @param functionName Caller name used in the error cause
- * @returns Validated parameters or metadata
- */
-const parseResponse = (
-    response: payloadType,
-    areParameters: boolean,
-    setParameters: setParametersType,
-    setMetadata: setMetadataType,
-    functionName: string,
-): IOAuth2Parameters | IOAuth2Metadata => {
-    const source = response as stringsObjectType;
+/** Callback that validates and merges OAuth2 parameters or discovery metadata into the configuration */
+export type setDataType = (data: payloadType, functionName: string) => IOAuth2Parameters | IOAuth2Metadata;
 
-    return areParameters
-        ? setParameters(parseParameters(source, functionName))
-        : setMetadata(parseMetadata(source, functionName))
-}
+/** Supported request methods; "HREF" navigates instead of calling HttpClient */
+export type requestMethodType = "HREF" | "GET" | "POST";
 
 /**
  * Request to an OAuth2 endpoint. Redirects to the endpoint or makes a HttpClient
@@ -133,8 +107,7 @@ const parseResponse = (
  *
  * @param httpClient HttpClient object
  * @param configOptions Normalized configuration options
- * @param setParameters Merges validated parameters into the current configuration
- * @param setMetadata Merges validated metadata into the current configuration
+ * @param setData Callback that validates and merges the response data into the configuration
  * @param method Request method ("HREF" for redirection)
  * @param url Endpoint URL
  * @param parameters OAuth2 parameters (standard and custom) for the request
@@ -146,8 +119,7 @@ const parseResponse = (
 export const request = async (
     httpClient: HttpClient,
     configOptions: IOAuth2Options,
-    setParameters: setParametersType,
-    setMetadata: setMetadataType,
+    setData: setDataType,
     method: requestMethodType,
     url: string,
     parameters: IOAuth2CustomParameters = {},
@@ -155,9 +127,8 @@ export const request = async (
     navigate: (url: string) => void = navigateTo,
 ): Promise<IOAuth2Parameters | IOAuth2Metadata> => {
     const functionName = `request ${endpoint}`;
-    const cause = `oauth2 ${functionName}`;
 
-    if (!url) throw new Error("missing endpoint.", { cause });
+    if (!url) throw new Error("missing endpoint.", { cause: functionName });
 
     const useBearerHeader =
         endpoint === "revocation" && configOptions.revocation_bearer_header === true;
@@ -170,6 +141,7 @@ export const request = async (
     }
 
     const req: Observable<payloadType> = method === "POST"
+        // TODO: Confirm whether body should be "null", null, or form-encoded params
         ? httpClient.post<payloadType>(url, "null", {
               headers,
               params,
@@ -184,13 +156,7 @@ export const request = async (
     return lastValueFrom(
         req.pipe(
             map(res =>
-                parseResponse(
-                    res,
-                    endpoint !== "discovery",
-                    setParameters,
-                    setMetadata,
-                    functionName,
-                )
+                setData(res, functionName)
             )
         )
     )

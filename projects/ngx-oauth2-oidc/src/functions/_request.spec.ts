@@ -2,14 +2,12 @@
  * Copyright (c) 2026 Manuel García Criado
  * SPDX-License-Identifier: MIT
  *
- * Tests for OAuth2 endpoint requests, response parsing and error causes
+ * Tests for OAuth2 endpoint requests and delegation to setData
  */
 
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { of } from "rxjs";
 import { IOAuth2CustomParameters, IOAuth2Metadata, IOAuth2Parameters, payloadType } from "../domain";
-import { createMetadata } from "./_createMetadata";
-import { createParameters } from "./_createParameters";
 import { request } from "./_request";
 
 /** Request options recorded by the HttpClient stub */
@@ -43,33 +41,23 @@ const rejection = async (promise: Promise<unknown>): Promise<Error> => {
     throw new Error("Expected the request to be rejected")
 }
 
-/** Validating setParameters callback for tests */
-const setParameters = jasmine.createSpy("setParameters").and.callFake(
-    (parameters: IOAuth2CustomParameters): IOAuth2Parameters =>
-        createParameters(parameters, "setParameters"),
-)
-
-/** Validating setMetadata callback for tests */
-const setMetadata = jasmine.createSpy("setMetadata").and.callFake(
-    (metadata: Record<string, unknown>): IOAuth2Metadata =>
-        createMetadata(metadata, "setMetadata"),
-)
-
 describe("request", () => {
+    const setData = jasmine.createSpy("setData");
+
     beforeEach(() => {
-        setParameters.calls.reset();
-        setMetadata.calls.reset();
+        setData.calls.reset();
     });
 
     it("should reject a missing URL with the request cause", async () => {
         const { httpClient } = createHttpClient();
 
         const error = await rejection(
-            request(httpClient, {}, setParameters, setMetadata, "GET", "", {}, "token")
+            request(httpClient, {}, setData, "GET", "", {}, "token")
         );
 
         expect(error.message).toBe("missing endpoint.");
-        expect(error.cause).toBe("oauth2 request token")
+        expect(error.cause).toBe("request token");
+        expect(setData).not.toHaveBeenCalled()
     });
 
     it("should navigate to the endpoint with stringified parameters", async () => {
@@ -83,8 +71,7 @@ describe("request", () => {
         const result = await request(
             httpClient,
             {},
-            setParameters,
-            setMetadata,
+            setData,
             "HREF",
             "https://example.com/authorize",
             parameters,
@@ -98,20 +85,20 @@ describe("request", () => {
         expect(target).toContain("https://example.com/authorize?");
         expect(target).toContain("client_id=client");
         expect(target).toContain("scope=openid");
-        expect(result).toEqual({})
+        expect(result).toEqual({});
+        expect(setData).not.toHaveBeenCalled()
     });
 
-    it("should parse GET responses into validated parameters", async () => {
-        const { httpClient, get, post } = createHttpClient({
-            access_token: "access-token",
-            expires_in: "3600",
-        });
+    it("should delegate GET responses to setData", async () => {
+        const response = { access_token: "access-token", expires_in: "3600" };
+        const validated = { access_token: "access-token", expires_in: 3600 } as unknown as IOAuth2Parameters;
+        setData.and.returnValue(validated);
+        const { httpClient, get, post } = createHttpClient(response);
 
         const result = await request(
             httpClient,
             {},
-            setParameters,
-            setMetadata,
+            setData,
             "GET",
             "https://example.com/token",
             {},
@@ -123,25 +110,19 @@ describe("request", () => {
         expect(get.calls.mostRecent().args[1]).toEqual(jasmine.objectContaining({
             observe: "body",
         }));
-        expect(setParameters).toHaveBeenCalledTimes(1);
-        expect(setParameters.calls.mostRecent().args[0]).toEqual({
-            access_token: "access-token",
-            expires_in: 3600,
-        });
-        expect({ ...result } as Record<string, unknown>).toEqual({
-            access_token: "access-token",
-            expires_in: 3600,
-        })
+        expect(setData).toHaveBeenCalledOnceWith(response, "request token");
+        expect(result).toBe(validated)
     });
 
     it("should send POST parameters as query params with the configured content type", async () => {
-        const { httpClient, post } = createHttpClient({ access_token: "access-token" });
+        const response = { access_token: "access-token" };
+        setData.and.returnValue(response as unknown as IOAuth2Parameters);
+        const { httpClient, post } = createHttpClient(response);
 
         await request(
             httpClient,
             { content_type: "application/json" },
-            setParameters,
-            setMetadata,
+            setData,
             "POST",
             "https://example.com/token",
             { token: "refresh-token" },
@@ -154,39 +135,37 @@ describe("request", () => {
         expect(post.calls.mostRecent().args[1]).toBe("null");
         expect(options.headers.get("Content-Type")).toBe("application/json");
         expect(options.params.get("token")).toBe("refresh-token");
-        expect(setParameters).toHaveBeenCalledTimes(1);
-        expect(setParameters.calls.mostRecent().args[0]).toEqual({ access_token: "access-token" })
+        expect(setData).toHaveBeenCalledOnceWith(response, "request token")
     });
 
-    it("should parse discovery responses into validated metadata", async () => {
-        const { httpClient } = createHttpClient({
+    it("should delegate discovery responses to setData", async () => {
+        const response = {
             issuer: "https://issuer.example.com",
             response_types_supported: "code id_token",
-        });
+        };
+        const validated = {
+            issuer: "https://issuer.example.com",
+            response_types_supported: ["code", "id_token"],
+        } as unknown as IOAuth2Metadata;
+        setData.and.returnValue(validated);
+        const { httpClient } = createHttpClient(response);
 
         const result = await request(
             httpClient,
             {},
-            setParameters,
-            setMetadata,
+            setData,
             "GET",
             "https://issuer.example.com/.well-known/openid-configuration",
             {},
             "discovery"
         );
 
-        expect(setMetadata).toHaveBeenCalledOnceWith({
-            issuer: "https://issuer.example.com",
-            response_types_supported: ["code", "id_token"],
-        });
-        expect(setParameters).not.toHaveBeenCalled();
-        expect({ ...result } as Record<string, unknown>).toEqual({
-            issuer: "https://issuer.example.com",
-            response_types_supported: ["code", "id_token"],
-        })
+        expect(setData).toHaveBeenCalledOnceWith(response, "request discovery");
+        expect(result).toBe(validated)
     });
 
     it("should send the revocation token in the header without mutating parameters", async () => {
+        setData.and.returnValue({} as unknown as IOAuth2Parameters);
         const { httpClient, post } = createHttpClient();
         const parameters = {
             token: "refresh-token",
@@ -196,8 +175,7 @@ describe("request", () => {
         await request(
             httpClient,
             { revocation_bearer_header: true },
-            setParameters,
-            setMetadata,
+            setData,
             "POST",
             "https://example.com/revoke",
             parameters,
@@ -213,13 +191,13 @@ describe("request", () => {
     });
 
     it("should keep the token in query parameters outside revocation", async () => {
+        setData.and.returnValue({} as unknown as IOAuth2Parameters);
         const { httpClient, post } = createHttpClient();
 
         await request(
             httpClient,
             { revocation_bearer_header: true },
-            setParameters,
-            setMetadata,
+            setData,
             "POST",
             "https://example.com/token",
             { token: "access-token" },
@@ -232,15 +210,16 @@ describe("request", () => {
         expect(options.params.get("token")).toBe("access-token")
     });
 
-    it("should pass the request name to parseParameters errors", async () => {
-        const { httpClient } = createHttpClient({ claims: "not json" });
+    it("should propagate setData errors", async () => {
+        const { httpClient } = createHttpClient({ access_token: "access-token" });
+        const expected = new Error("invalid response");
+        setData.and.throwError(expected);
 
         const error = await rejection(
             request(
                 httpClient,
                 {},
-                setParameters,
-                setMetadata,
+                setData,
                 "GET",
                 "https://example.com/token",
                 {},
@@ -248,8 +227,7 @@ describe("request", () => {
             )
         );
 
-        expect(error.message).toBe('The parameter "claims" has an invalid type');
-        expect(error.cause).toBe("oauth2 parseParameters request token")
+        expect(error).toBe(expected)
     });
 
     it("should pass the request name to stringifyParameters errors", async () => {
@@ -260,8 +238,7 @@ describe("request", () => {
             request(
                 httpClient,
                 {},
-                setParameters,
-                setMetadata,
+                setData,
                 "POST",
                 "https://example.com/revoke",
                 parameters,
@@ -270,6 +247,7 @@ describe("request", () => {
         );
 
         expect(error.message).toBe('The parameter "expires_in" has an invalid type');
-        expect(error.cause).toBe("oauth2 stringifyParameters request revocation")
-    });
+        expect(error.cause).toBe("oauth2 stringifyParameters request revocation");
+        expect(setData).not.toHaveBeenCalled()
+    })
 })

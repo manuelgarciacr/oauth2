@@ -30,18 +30,20 @@ describe("Oauth2Service", () => {
     const setParameters = (
         service: Oauth2Service,
         parameters: IOAuth2CustomParameters,
+        functionName?: string,
     ): void =>
         (service as unknown as {
-            setParameters: (parameters: IOAuth2CustomParameters) => void
-        }).setParameters(parameters)
+            setParameters: (parameters: IOAuth2CustomParameters, functionName?: string) => void
+        }).setParameters(parameters, functionName)
 
     const setMetadata = (
         service: Oauth2Service,
         metadata: Record<string, unknown>,
+        functionName?: string,
     ): void =>
         (service as unknown as {
-            setMetadata: (metadata: Record<string, unknown>) => void
-        }).setMetadata(metadata)
+            setMetadata: (metadata: Record<string, unknown>, functionName?: string) => void
+        }).setMetadata(metadata, functionName)
 
     it("should be created", () => {
         expect(createService()).toBeTruthy()
@@ -169,6 +171,19 @@ describe("Oauth2Service", () => {
         expect(configOf(service).parameters?.client_id).toBe("abc")
     })
 
+    it("should use the caller name in parameter error causes", () => {
+        const service = createService();
+
+        try {
+            setParameters(service, { unknown: "value" }, "request token")
+            fail("Expected setParameters to throw")
+        } catch (error) {
+            expect((error as Error).cause).toBe(
+                "oauth2 createParameters setParameters request token",
+            )
+        }
+    })
+
     it("should merge metadata and keep existing fields", () => {
         const service = createService({
             metadata: { issuer: "https://issuer.example.com" },
@@ -246,5 +261,27 @@ describe("Oauth2Service", () => {
             'The metadata field "issuer" has an invalid type',
         );
         expect(configOf(service).metadata?.issuer).toBe("https://issuer.example.com")
+    })
+
+    it("should use the caller name in metadata error causes", () => {
+        const service = createService();
+        const errorSpy = spyOn(console, "error");
+
+        setMetadata(service, { unknown_field: "value" }, "request discovery");
+
+        expect(errorSpy.calls.mostRecent().args[1]).toEqual({
+            cause: "oauth2 createMetadata setMetadata request discovery",
+        })
+    })
+
+    it("should keep the default cause when no caller name is given", () => {
+        const service = createService();
+        const errorSpy = spyOn(console, "error");
+
+        setMetadata(service, { unknown_field: "value" });
+
+        expect(errorSpy.calls.mostRecent().args[1]).toEqual({
+            cause: "oauth2 createMetadata setMetadata",
+        })
     })
 })
