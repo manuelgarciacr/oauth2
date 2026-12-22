@@ -6,6 +6,11 @@
             "factory": "./ng-add/index#ngAdd",
             "schema": "./ng-add/schema.json"
         },
+        "providers": {
+            "description": "Add provideOauth2 and provideHttpClient.",
+            "factory": "./providers/index",
+            "schema": "./providers/schema.json"
+        },
         "ng-schematic": {
             "description": "A blank schematic.",
             "factory": "./ng-schematic/index#ngSchematic"
