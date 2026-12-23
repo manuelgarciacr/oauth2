@@ -5,4 +5,4 @@
 
 import ts from "@schematics/angular/third_party/github.com/Microsoft/TypeScript/lib/typescript";
 
-export { ts };
+export { ts }

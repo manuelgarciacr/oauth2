@@ -18,6 +18,6 @@ describe("ngSchematic", () => {
             Tree.empty(),
         );
 
-        expect(tree.files).toEqual([]);
-    });
-});
+        expect(tree.files).toEqual([])
+    })
+})

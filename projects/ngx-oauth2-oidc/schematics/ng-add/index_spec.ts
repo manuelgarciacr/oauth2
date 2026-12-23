@@ -12,7 +12,7 @@ const workspaceOptions = {
     name: "test-ws",
     newProjectRoot: "projects",
     version: "17.0.0",
-};
+}
 
 const appOptions = {
     name: "my-app",
@@ -22,13 +22,13 @@ const appOptions = {
     style: "css",
     skipTests: false,
     skipPackageJson: false,
-};
+}
 
 describe("ng-add schematic", () => {
     let runner: SchematicTestRunner;
 
     beforeEach(() => {
-        runner = new SchematicTestRunner("schematics", collectionPath);
+        runner = new SchematicTestRunner("schematics", collectionPath)
     });
 
     it("[standalone] should add provideOauth2 to main.ts", async () => {
@@ -54,7 +54,7 @@ describe("ng-add schematic", () => {
         )!;
 
         expect(configContent).toContain("provideOAuth2(");
-        expect(configContent).toContain("from 'ngx-oauth2-oidc'");
+        expect(configContent).toContain("from 'ngx-oauth2-oidc'")
     });
 
     it("[NgModule] should add provideOauth2 to AppModule", async () => {
@@ -80,6 +80,6 @@ describe("ng-add schematic", () => {
         )!;
 
         expect(appModule).toContain("provideOAuth2(");
-        expect(appModule).toContain("from 'ngx-oauth2-oidc'");
-    });
-});
+        expect(appModule).toContain("from 'ngx-oauth2-oidc'")
+    })
+})

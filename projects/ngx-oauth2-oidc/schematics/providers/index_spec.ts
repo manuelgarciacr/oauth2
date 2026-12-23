@@ -12,7 +12,7 @@ const workspaceOptions = {
     name: "test-ws",
     newProjectRoot: "projects",
     version: "17.0.0",
-};
+}
 
 const appOptions = {
     name: "my-app",
@@ -22,7 +22,7 @@ const appOptions = {
     style: "css",
     skipTests: false,
     skipPackageJson: false,
-};
+}
 
 const createApp = async (runner: SchematicTestRunner, standalone: boolean) => {
     let tree = await runner.runExternalSchematic(
@@ -37,8 +37,8 @@ const createApp = async (runner: SchematicTestRunner, standalone: boolean) => {
         tree,
     );
 
-    return tree;
-};
+    return tree
+}
 
 const count = (text: string, needle: string) => text.split(needle).length - 1;
 
@@ -46,14 +46,14 @@ const expectProviders = (content: string, module: string) => {
     expect(count(content, "provideOAuth2(")).toBe(1);
     expect(count(content, "provideHttpClient(")).toBe(1);
     expect(content).toMatch(/from ['"]ngx-oauth2-oidc['"]/);
-    expect(content).toMatch(new RegExp(`from ['"]${module}['"]`));
-};
+    expect(content).toMatch(new RegExp(`from ['"]${module}['"]`))
+}
 
 describe("providers schematic", () => {
     let runner: SchematicTestRunner;
 
     beforeEach(() => {
-        runner = new SchematicTestRunner("schematics", collectionPath);
+        runner = new SchematicTestRunner("schematics", collectionPath)
     });
 
     it("[standalone] adds provideOAuth2 and provideHttpClient", async () => {
@@ -67,7 +67,7 @@ describe("providers schematic", () => {
             "/projects/my-app/src/app/app.config.ts",
         )!;
 
-        expectProviders(configContent, "@angular/common/http");
+        expectProviders(configContent, "@angular/common/http")
     });
 
     it("[NgModule] adds provideOAuth2 and provideHttpClient", async () => {
@@ -81,7 +81,7 @@ describe("providers schematic", () => {
             "/projects/my-app/src/app/app.module.ts",
         )!;
 
-        expectProviders(moduleContent, "@angular/common/http");
+        expectProviders(moduleContent, "@angular/common/http")
     });
 
     it("[standalone] is idempotent", async () => {
@@ -100,7 +100,7 @@ describe("providers schematic", () => {
             "/projects/my-app/src/app/app.config.ts",
         )!;
 
-        expectProviders(configContent, "@angular/common/http");
+        expectProviders(configContent, "@angular/common/http")
     });
 
     it("[NgModule] is idempotent", async () => {
@@ -119,7 +119,7 @@ describe("providers schematic", () => {
             "/projects/my-app/src/app/app.module.ts",
         )!;
 
-        expectProviders(moduleContent, "@angular/common/http");
+        expectProviders(moduleContent, "@angular/common/http")
     });
 
     it("[standalone] skips an already present provider", async () => {
@@ -143,7 +143,7 @@ export const appConfig: ApplicationConfig = {
         );
         const configContent = tree.readContent(configPath)!;
 
-        expectProviders(configContent, "@angular/common/http");
+        expectProviders(configContent, "@angular/common/http")
     });
 
     it("rejects an unknown project", async () => {
@@ -151,7 +151,7 @@ export const appConfig: ApplicationConfig = {
 
         await expectAsync(
             runner.runSchematic("providers", { project: "nope" }, appTree)
-        ).toBeRejectedWithError(/Unable to find project/);
+        ).toBeRejectedWithError(/Unable to find project/)
     });
 
     it("rejects a library project", async () => {
@@ -165,7 +165,7 @@ export const appConfig: ApplicationConfig = {
 
         await expectAsync(
             runner.runSchematic("providers", { project: "my-lib" }, appTree)
-        ).toBeRejectedWithError(/not an application/);
+        ).toBeRejectedWithError(/not an application/)
     });
 
     it("rejects several projects when --project is omitted", async () => {
@@ -179,7 +179,7 @@ export const appConfig: ApplicationConfig = {
 
         await expectAsync(
             runner.runSchematic("providers", {}, appTree)
-        ).toBeRejectedWithError(/Multiple projects found/);
+        ).toBeRejectedWithError(/Multiple projects found/)
     });
 
     it("auto-selects the only project", async () => {
@@ -189,6 +189,6 @@ export const appConfig: ApplicationConfig = {
             "/projects/my-app/src/app/app.config.ts"
         )!;
 
-        expectProviders(configContent, "@angular/common/http");
-    });
-});
+        expectProviders(configContent, "@angular/common/http")
+    })
+})

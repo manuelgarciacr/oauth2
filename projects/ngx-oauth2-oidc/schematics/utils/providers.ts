@@ -50,7 +50,7 @@ export const insertProvider = (
                 provider,
                 module,
                 options
-            );
+            )
         } else {
             insertNgModuleProvider(
                 tree,
@@ -59,10 +59,10 @@ export const insertProvider = (
                 provider,
                 module,
                 options
-            );
+            )
         }
-    };
-};
+    }
+}
 
 /**
  * Inserts a provider into the application config of a standalone project.
@@ -89,7 +89,7 @@ const insertStandaloneProvider = (
         throw new SchematicsException(
             `❌  Unable to resolve the application config from "${mainFilePath}". ` +
                 "Inline providers in bootstrapApplication are not supported yet."
-        );
+        )
     }
 
     const { filePath, node } = appConfig;
@@ -102,7 +102,7 @@ const insertStandaloneProvider = (
 
     if (provided) {
         context.logger.warn(`👁️  Provider already added: "${provider}"`);
-        return;
+        return
     }
 
     const sourceFile = getSourceFile(tree, filePath);
@@ -115,7 +115,7 @@ const insertStandaloneProvider = (
                 providersLiteral.getStart() + 1,
                 (elements.length ? ", " : "") + expression
             )
-        );
+        )
     } else {
         const properties = node.properties;
         const hasTrailingComma = properties.hasTrailingComma;
@@ -126,11 +126,11 @@ const insertStandaloneProvider = (
             ? `${hasTrailingComma ? "" : ","}\n  providers: [${expression}]`
             : `\n  providers: [${expression}]\n`;
 
-        changes.push(new InsertChange(filePath, position, text));
+        changes.push(new InsertChange(filePath, position, text))
     }
 
-    applyChangesToFile(tree, filePath, changes);
-};
+    applyChangesToFile(tree, filePath, changes)
+}
 
 /**
  * Inserts a provider into the NgModule metadata of a module based project.
@@ -161,7 +161,7 @@ const insertNgModuleProvider = (
     if (!metadata) {
         throw new SchematicsException(
             `❌  Unable to find the @NgModule decorator in "${modulePath}".`
-        );
+        )
     }
 
     const expression = `${provider}(${options ? JSON.stringify(options) : ""})`;
@@ -177,7 +177,7 @@ const insertNgModuleProvider = (
         ) {
             throw new SchematicsException(
                 `❌  Unsupported "providers" declaration in "${modulePath}": expected an array literal.`
-            );
+            )
         }
 
         const elements = assignment.initializer.elements;
@@ -187,7 +187,7 @@ const insertNgModuleProvider = (
 
         if (provided) {
             context.logger.warn(`👁️  Provider already added: "${provider}"`);
-            return;
+            return
         }
 
         changes.push(
@@ -196,7 +196,7 @@ const insertNgModuleProvider = (
                 assignment.initializer.getStart() + 1,
                 (elements.length ? ", " : "") + expression
             )
-        );
+        )
     } else {
         const properties = metadata.properties;
         const hasTrailingComma = properties.hasTrailingComma;
@@ -207,9 +207,9 @@ const insertNgModuleProvider = (
             ? `${hasTrailingComma ? "" : ","}\n  providers: [${expression}]`
             : `\n  providers: [${expression}]\n`;
 
-        changes.push(new InsertChange(modulePath, position, text));
+        changes.push(new InsertChange(modulePath, position, text))
     }
 
     changes.push(insertImport(sourceFile, modulePath, provider, module));
-    applyChangesToFile(tree, modulePath, changes);
-};
+    applyChangesToFile(tree, modulePath, changes)
+}

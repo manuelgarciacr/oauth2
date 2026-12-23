@@ -24,14 +24,14 @@ export function ngAdd(options: Schema): Rule {
             throw new SchematicsException(
                 `❌  Multiple projects found: ${projects.join(", ")}. ` +
                     `Specify one with --project <name>.`,
-            );
+            )
         }
 
         if (!project) {
             throw new SchematicsException(
                 `❌  Project "${options.project}" does not exist. ` +
                     `Available: ${[...workspace.projects.keys()].join(", ")}`,
-            );
+            )
         }
 
         // A partir de aquí, TypeScript sabe que project no es undefined
@@ -39,14 +39,14 @@ export function ngAdd(options: Schema): Rule {
             throw new SchematicsException(
                 `❌  Project "${options.project}" is a ${project.extensions["projectType"] ?? "unknown"}, not an application. ` +
                     `Use --project <application> to target an application.`,
-            );
+            )
         }
 
         if (!project.targets?.has("build")) {
             throw new SchematicsException(
                 `❌  Project "${options.project}" has no "build" target. ` +
                     `It might be a library. Use --project <application> to target an application.`,
-            );
+            )
         }
 
         const mainFile = await getMainFilePath(tree, options.project);
@@ -63,19 +63,19 @@ export function ngAdd(options: Schema): Rule {
             context.logger.info(
                 `👁️  "${targetFile}": provideOAuth2 already registered.`,
             );
-            return;
+            return
         }
 
         if (options.skipInstall) {
             context.logger.warn(
                 '👁️  Installation skipped. Run "npm i ngx-oauth2-oidc" manually after this schematic completes.',
-            );
+            )
         }
 
         return addRootProvider(
             options.project,
             ({ code, external }) =>
                 code`${external("provideOAuth2", "ngx-oauth2-oidc")}()`,
-        );
-    };
+        )
+    }
 }

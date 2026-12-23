@@ -27,14 +27,14 @@ import {
     getMainFilePath,
 } from "@schematics/angular/utility/standalone/util";
 
-export { SchematicsException, InsertChange };
-export type { Change, Rule, SchematicContext, Tree };
-export { getDecoratorMetadata, getMetadataField, insertImport };
-export { getAppModulePath, isStandaloneApp };
-export { findAppConfig };
+export { SchematicsException, InsertChange }
+export type { Change, Rule, SchematicContext, Tree }
+export { getDecoratorMetadata, getMetadataField, insertImport }
+export { getAppModulePath, isStandaloneApp }
+export { findAppConfig }
 export {
     applyChangesToFile,
     findBootstrapApplicationCall,
     findProvidersLiteral,
     getMainFilePath,
-};
+}

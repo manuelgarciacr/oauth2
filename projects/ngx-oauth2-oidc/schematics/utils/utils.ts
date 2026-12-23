@@ -18,5 +18,5 @@ export function getSourceFile(tree: Tree, path: string): ts.SourceFile {
         tree.readText(path),
         ts.ScriptTarget.Latest,
         true
-    );
+    )
 }

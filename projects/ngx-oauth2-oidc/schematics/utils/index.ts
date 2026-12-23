@@ -19,4 +19,4 @@ export {
     insertImport,
     isStandaloneApp,
 } from "./ng-utils";
-export type { Change, Rule, SchematicContext, Tree } from "./ng-utils";
+export type { Change, Rule, SchematicContext, Tree } from "./ng-utils"

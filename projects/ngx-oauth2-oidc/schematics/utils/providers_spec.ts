@@ -14,7 +14,7 @@ const workspaceOptions = {
     name: "test-ws",
     newProjectRoot: "projects",
     version: "17.0.0",
-};
+}
 
 const appOptions = {
     name: "my-app",
@@ -24,7 +24,7 @@ const appOptions = {
     style: "css",
     skipTests: false,
     skipPackageJson: false,
-};
+}
 
 const createApp = async (runner: SchematicTestRunner, standalone: boolean) => {
     let tree = await runner.runExternalSchematic(
@@ -39,8 +39,8 @@ const createApp = async (runner: SchematicTestRunner, standalone: boolean) => {
         tree
     );
 
-    return tree;
-};
+    return tree
+}
 
 const runProvider = (
     runner: SchematicTestRunner,
@@ -52,7 +52,7 @@ const runProvider = (
     new Promise<Tree>((resolve, reject) => {
         runner
             .callRule(insertProvider("my-app", provider, module, options), tree)
-            .subscribe({ next: resolve, error: reject });
+            .subscribe({ next: resolve, error: reject })
     });
 
 const count = (text: string, needle: string) => text.split(needle).length - 1;
@@ -61,7 +61,7 @@ describe("insertProvider", () => {
     let runner: SchematicTestRunner;
 
     beforeEach(() => {
-        runner = new SchematicTestRunner("schematics", collectionPath);
+        runner = new SchematicTestRunner("schematics", collectionPath)
     });
 
     it("[standalone] inserts into an existing providers array", async () => {
@@ -78,7 +78,7 @@ describe("insertProvider", () => {
         )!;
 
         expect(count(content, "provideOAuth2(")).toBe(1);
-        expect(content).toMatch(/from ['"]ngx-oauth2-oidc['"]/);
+        expect(content).toMatch(/from ['"]ngx-oauth2-oidc['"]/)
     });
 
     it("[standalone] creates the providers property when missing", async () => {
@@ -102,7 +102,7 @@ export const appConfig: ApplicationConfig = {};
         const content = tree.readText(configPath)!;
 
         expect(content).toContain("providers: [provideOAuth2({})]");
-        expect(content).toMatch(/from ['"]ngx-oauth2-oidc['"]/);
+        expect(content).toMatch(/from ['"]ngx-oauth2-oidc['"]/)
     });
 
     it("[standalone] does not duplicate an existing provider", async () => {
@@ -125,7 +125,7 @@ export const appConfig: ApplicationConfig = {};
             "/projects/my-app/src/app/app.config.ts"
         )!;
 
-        expect(count(content, "provideOAuth2(")).toBe(1);
+        expect(count(content, "provideOAuth2(")).toBe(1)
     });
 
     it("[NgModule] inserts into the NgModule providers", async () => {
@@ -142,7 +142,7 @@ export const appConfig: ApplicationConfig = {};
         )!;
 
         expect(count(content, "provideOAuth2(")).toBe(1);
-        expect(content).toMatch(/from ['"]ngx-oauth2-oidc['"]/);
+        expect(content).toMatch(/from ['"]ngx-oauth2-oidc['"]/)
     });
 
     it("[NgModule] does not duplicate an existing provider", async () => {
@@ -165,7 +165,7 @@ export const appConfig: ApplicationConfig = {};
             "/projects/my-app/src/app/app.module.ts"
         )!;
 
-        expect(count(content, "provideOAuth2(")).toBe(1);
+        expect(count(content, "provideOAuth2(")).toBe(1)
     });
 
     it("[standalone] serializes provider options", async () => {
@@ -181,6 +181,6 @@ export const appConfig: ApplicationConfig = {};
             "/projects/my-app/src/app/app.config.ts"
         )!;
 
-        expect(content).toContain('provideOAuth2({"clientId":"abc"})');
-    });
-});
+        expect(content).toContain('provideOAuth2({"clientId":"abc"})')
+    })
+})
