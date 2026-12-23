@@ -3,10 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { Tree } from "@angular-devkit/schematics";
-import { SchematicTestRunner } from "@angular-devkit/schematics/testing";
-import { join } from "path";
 import { insertProvider } from "./providers";
+import { join, SchematicTestRunner, Tree } from ".";
 
 const collectionPath = join(__dirname, "../collection.json");
 

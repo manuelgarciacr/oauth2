@@ -3,11 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-export { ts } from "./ts-utils";
-export { getSourceFile } from "./utils";
+export { findImportLocalName, match, ts } from "./ts-utils";
 export {
-    InsertChange,
-    SchematicsException,
     applyChangesToFile,
     findAppConfig,
     findBootstrapApplicationCall,
@@ -16,7 +13,16 @@ export {
     getDecoratorMetadata,
     getMainFilePath,
     getMetadataField,
+    getProjectMainFile,
+    getSources,
     insertImport,
+    InsertChange,
     isStandaloneApp,
+    join,
+    readWorkspace,
+    resolveValueFromIdentifier,
+    SchematicsException,
+    SchematicTestRunner
 } from "./ng-utils";
 export type { Change, Rule, SchematicContext, Tree } from "./ng-utils"
+export { getRouterModuleDeclarations, getSourceFile } from "./utils";
